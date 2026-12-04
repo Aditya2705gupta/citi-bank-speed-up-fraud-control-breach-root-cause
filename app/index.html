@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Speed up fraud-control breach root-cause analysis for the Business Analytics team</title>
+  <style>
+    :root { --page: #f0f2f5; --panel: #fff; --text: #1c1e21; --text-2: #65676b; --line: #e4e6eb; --blue: #0866ff; }
+    * { box-sizing: border-box; }
+    body { font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; color: var(--text); background: var(--page); }
+    header, main, footer { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+    header { display: flex; align-items: center; gap: 12px; padding-top: 24px; }
+    h1 { font-size: 22px; margin: 0; flex: 1; }
+    .panel { background: var(--panel); border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,.12); padding: 20px; margin: 16px 0; }
+    .btn { border: 0; border-radius: 6px; padding: 8px 12px; font: 600 14px system-ui, sans-serif; background: var(--line); cursor: pointer; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    footer { color: var(--text-2); font-size: 13px; padding-bottom: 32px; }
+    dialog { border: 0; border-radius: 10px; padding: 24px; max-width: 440px; box-shadow: 0 8px 30px rgba(0,0,0,.2); }
+    dialog dt { font-weight: 600; margin-top: 10px; } dialog dd { margin: 2px 0 0; color: var(--text-2); }
+    :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Speed up fraud-control breach root-cause analysis for the Business Analytics team</h1>
+    <button class="btn" id="about">About</button>
+  </header>
+  <main>
+    <section class="panel" id="app">
+      <!-- The prototype: one screen, real inputs that recompute results from the data in this folder. -->
+    </section>
+  </main>
+  <footer>Independent prototype built for Citi Bank by Aditya Gupta. Not affiliated with Citi Bank. Synthetic data.</footer>
+
+  <dialog id="intro" aria-labelledby="intro-title">
+    <h2 id="intro-title" style="margin:0 0 4px;font-size:18px">Speed up fraud-control breach root-cause analysis for the Business Analytics team</h2>
+    <dl id="intro-body"></dl>
+    <form method="dialog" style="margin-top:16px"><button class="btn btn-blue">Try it</button></form>
+  </dialog>
+  <script>
+    // Intro dialog from project.json (copied next to this page by check.sh); shown once per browser.
+    const intro = document.getElementById("intro");
+    fetch("project.json").then((r) => r.json()).then(({ intro: i }) => {
+      const rows = [["The problem", i.problem], ["Evidence", i.evidence], ["What this does", i.solution], ["Try first", i.tryFirst]];
+      document.getElementById("intro-body").innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd></dd>`).join("");
+      document.querySelectorAll("#intro-body dd").forEach((dd, n) => (dd.textContent = rows[n][1]));
+      if (!localStorage.getItem("introSeen")) { intro.showModal(); localStorage.setItem("introSeen", "1"); }
+    }).catch(() => {});
+    document.getElementById("about").onclick = () => intro.showModal();
+  </script>
+</body>
+</html>

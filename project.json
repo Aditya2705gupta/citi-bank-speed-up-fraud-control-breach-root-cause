@@ -1,0 +1,13 @@
+{
+  "title": "REPLACE: the outcome, not the tool",
+  "summary": "REPLACE: 2–3 sentences: the problem, what was built, the headline result",
+  "pitch": "REPLACE: one or two lines for the LinkedIn message, 40 words max",
+  "headlineMetric": "REPLACE: the one number, e.g. median refund wait 3.1 → 1.4 days",
+  "skills": ["SQL", "Python"],
+  "intro": {
+    "problem": "REPLACE: what is broken today, one sentence",
+    "evidence": "REPLACE: the public evidence, one sentence",
+    "solution": "REPLACE: what this prototype does, one sentence",
+    "tryFirst": "REPLACE: the first thing to click or change"
+  }
+}
