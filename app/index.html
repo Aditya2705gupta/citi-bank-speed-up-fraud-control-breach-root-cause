@@ -4,47 +4,295 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>Speed up fraud-control breach root-cause analysis for the Business Analytics team</title>
+  <title>Control breach root cause</title>
   <style>
-    :root { --page: #f0f2f5; --panel: #fff; --text: #1c1e21; --text-2: #65676b; --line: #e4e6eb; --blue: #0866ff; }
+    :root {
+      --page: #f6f6f4; --panel: #ffffff; --text: #1d1f21; --text-2: #5c6166; --line: #dcdcd7; --soft: #eeeeea;
+      --accent: #0b5f6b; --accent-text: #ffffff;
+      --green: #1f7a3d; --green-bg: #e4f2e8; --blue: #1d5fa8; --blue-bg: #e3edf8;
+      --amber: #8a5a00; --amber-bg: #fbefd5; --red: #b3261e; --red-bg: #f9e3e1;
+      --window: #f3dfc4; --chart: #2b2f33; --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    }
     * { box-sizing: border-box; }
-    body { font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; color: var(--text); background: var(--page); }
-    header, main, footer { max-width: 960px; margin: 0 auto; padding: 0 20px; }
-    header { display: flex; align-items: center; gap: 12px; padding-top: 24px; }
-    h1 { font-size: 22px; margin: 0; flex: 1; }
-    .panel { background: var(--panel); border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,.12); padding: 20px; margin: 16px 0; }
-    .btn { border: 0; border-radius: 6px; padding: 8px 12px; font: 600 14px system-ui, sans-serif; background: var(--line); cursor: pointer; }
-    .btn-blue { background: var(--blue); color: #fff; }
-    footer { color: var(--text-2); font-size: 13px; padding-bottom: 32px; }
-    dialog { border: 0; border-radius: 10px; padding: 24px; max-width: 440px; box-shadow: 0 8px 30px rgba(0,0,0,.2); }
+    body { font: 15px/1.45 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; margin: 0; color: var(--text); background: var(--page); }
+    header, main, footer { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+    header { display: flex; align-items: center; gap: 12px; padding-top: 20px; flex-wrap: wrap; }
+    h1 { font-size: 20px; margin: 0; flex: 1; min-width: 220px; }
+    h2 { font-size: 17px; margin: 0; }
+    h3 { font-size: 13px; color: var(--text-2); font-weight: 600; margin: 18px 0 6px; }
+    button, select, input, textarea { font: inherit; color: inherit; }
+    .btn { border: 1px solid var(--line); border-radius: 6px; padding: 7px 12px; background: var(--panel); cursor: pointer; font-weight: 600; font-size: 14px; }
+    .btn-accent { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); margin: 16px 0; }
+    .kpi { background: var(--panel); padding: 12px 14px; }
+    .kpi b { display: block; font-size: 24px; font-variant-numeric: tabular-nums; }
+    .kpi span { color: var(--text-2); font-size: 13px; }
+    .layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 16px; align-items: start; }
+    .list { background: var(--panel); border: 1px solid var(--line); }
+    .list button { display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--line); background: none; padding: 10px 12px; cursor: pointer; }
+    .list button:last-child { border-bottom: 0; }
+    .list button[aria-current="true"] { background: var(--soft); box-shadow: inset 3px 0 0 var(--accent); }
+    .list .id { font-weight: 700; margin-right: 6px; }
+    .list small { display: block; color: var(--text-2); }
+    .detail { background: var(--panel); border: 1px solid var(--line); padding: 16px 18px 20px; min-height: 900px; }
+    .controls { display: flex; gap: 20px; flex-wrap: wrap; padding-bottom: 12px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+    .controls label { display: flex; flex-direction: column; font-size: 13px; color: var(--text-2); gap: 4px; }
+    .controls select, .controls input[type=range] { min-width: 180px; }
+    .controls output { color: var(--text); font-weight: 600; }
+    .title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 10px; }
+    .b-green { color: var(--green); background: var(--green-bg); } .b-blue { color: var(--blue); background: var(--blue-bg); }
+    .b-amber { color: var(--amber); background: var(--amber-bg); } .b-red { color: var(--red); background: var(--red-bg); }
+    .b-grey { color: var(--text-2); background: var(--soft); }
+    svg { display: block; width: 100%; height: auto; }
+    .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--text-2); margin-top: 4px; }
+    .legend i { display: inline-block; width: 14px; height: 10px; vertical-align: -1px; margin-right: 4px; }
+    dl.facts { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 6px 12px; margin: 0; }
+    dl.facts dt { color: var(--text-2); font-size: 13px; } dl.facts dd { margin: 0; }
+    table { border-collapse: collapse; width: 100%; font-size: 13px; }
+    th, td { text-align: left; padding: 5px 8px 5px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--text-2); font-weight: 600; }
+    .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+    .tile { padding: 8px 10px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .tile b { display: block; font-size: 19px; font-variant-numeric: tabular-nums; }
+    .tile span { font-size: 12px; color: var(--text-2); }
+    .tile.zero b { color: var(--text-2); font-weight: 400; }
+    textarea { width: 100%; min-height: 170px; font: 13px/1.5 var(--mono); padding: 10px; border: 1px solid var(--line); border-radius: 4px; resize: vertical; background: var(--page); }
+    .note-actions { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+    .scroll { overflow-x: auto; } .scroll table { min-width: 560px; }
+    .muted { color: var(--text-2); font-size: 13px; }
+    footer { color: var(--text-2); font-size: 13px; padding: 20px 20px 32px; }
+    dialog { border: 1px solid var(--line); border-radius: 8px; padding: 22px; max-width: 460px; }
     dialog dt { font-weight: 600; margin-top: 10px; } dialog dd { margin: 2px 0 0; color: var(--text-2); }
-    :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+    @media (max-width: 760px) {
+      .layout { grid-template-columns: minmax(0, 1fr); }
+      .kpis { grid-template-columns: 1fr; }
+      .list { display: flex; overflow-x: auto; }
+      .list button { min-width: 170px; border-bottom: 0; border-right: 1px solid var(--line); }
+      .list button[aria-current="true"] { box-shadow: inset 0 -3px 0 var(--accent); }
+      dl.facts { grid-template-columns: 1fr; } dl.facts dd { margin-bottom: 6px; }
+      .detail { padding: 14px 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
   </style>
 </head>
 <body>
   <header>
-    <h1>Speed up fraud-control breach root-cause analysis for the Business Analytics team</h1>
+    <h1>Control breach root cause</h1>
     <button class="btn" id="about">About</button>
   </header>
   <main>
-    <section class="panel" id="app">
-      <!-- The prototype: one screen, real inputs that recompute results from the data in this folder. -->
+    <section class="kpis" aria-label="Summary">
+      <div class="kpi"><b id="k-manual"></b><span>median hours, detection to documented cause, manual</span></div>
+      <div class="kpi"><b id="k-pipe"></b><span>with this pipeline (run + 2 h analyst review)</span></div>
+      <div class="kpi"><b id="k-causes"></b><span>causes that match the filed RCA, at current settings</span></div>
     </section>
+    <div class="layout">
+      <nav class="list" id="list" aria-label="Incidents"></nav>
+      <section class="detail" id="detail" aria-live="polite">
+        <div class="controls">
+          <label for="sens">Detector flags the most unusual
+            <select id="sens">
+              <option value="5">5% of hours</option><option value="8">8% of hours</option><option value="10">10% of hours</option>
+              <option value="15">15% of hours</option><option value="20">20% of hours</option>
+            </select>
+          </label>
+          <label for="look">Look for changes up to <output id="look-out" for="look"></output> before the first flag
+            <input type="range" id="look" min="6" max="96" step="6">
+          </label>
+        </div>
+        <div id="body"></div>
+      </section>
+    </div>
   </main>
-  <footer>Independent prototype built for Citi Bank by Aditya Gupta. Not affiliated with Citi Bank. Synthetic data.</footer>
+  <footer>Independent prototype by Aditya Gupta. Not affiliated with or endorsed by Citi Bank. All data is synthetic.</footer>
 
   <dialog id="intro" aria-labelledby="intro-title">
-    <h2 id="intro-title" style="margin:0 0 4px;font-size:18px">Speed up fraud-control breach root-cause analysis for the Business Analytics team</h2>
+    <h2 id="intro-title" style="margin:0 0 4px">Control breach root cause</h2>
     <dl id="intro-body"></dl>
-    <form method="dialog" style="margin-top:16px"><button class="btn btn-blue">Try it</button></form>
+    <form method="dialog" style="margin-top:16px"><button class="btn btn-accent">Open the incidents</button></form>
   </dialog>
+
+  <script src="data.js"></script>
   <script>
+    const D = window.DATA, H = 3600e3;
+    const t0 = Date.parse(D.hours.payments[0][0] + "Z");
+    const idx = (ts) => (Date.parse(ts + "Z") - t0) / H;        // hours since the first data hour
+    const fmtHour = (i) => new Date(t0 + i * H).toISOString().slice(5, 16).replace("T", " ");
+    const fmtTs = (ts) => ts.slice(5, 16).replace("T", " ");
+    const inr = (v) => v >= 1e7 ? `₹${(v / 1e7).toFixed(2)} cr` : v >= 1e5 ? `₹${(v / 1e5).toFixed(1)} lakh` : `₹${Math.round(v).toLocaleString("en-IN")}`;
+    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+    // Hourly rows per feed as objects. Every feed has every hour, so array index = hour index.
+    const rows = {};
+    for (const [feed, list] of Object.entries(D.hours)) rows[feed] = list.map((r) => Object.fromEntries(D.columns.map((c, i) => [c, r[i]])));
+    const median = (a) => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+    const complMedian = Object.fromEntries(Object.entries(rows).map(([f, r]) => [f, median(r.map((x) => x.completeness_6h))]));
+
+    // The same steps as rca.py: breach window -> what broke -> candidate changes tested -> start -> blast radius.
+    function breachWindow(r, i, flagPct, gap = 6) {
+      const flag = (j) => j >= 0 && j < r.length && r[j].pct >= 100 - flagPct;
+      let s = null;
+      for (let d = 0; d <= gap && s === null; d++) { if (flag(i - d)) s = i - d; else if (d && flag(i + d)) s = i + d; }
+      if (s === null) return null;
+      let e = s, k;
+      while ((k = [...Array(gap).keys()].map((n) => s - gap + n).find(flag)) !== undefined) s = k;
+      while ((k = [...Array(gap).keys()].map((n) => e + gap - n).find(flag)) !== undefined) e = k;
+      return [s, e];
+    }
+    function signature(r, s, e, feed) {
+      const w = r.slice(s, e + 1);
+      if (median(w.map((x) => x.lag_min)) > D.defaults.slaLagMin) return "job_late";
+      const m = w.reduce((a, x) => a + x.completeness_6h, 0) / w.length;
+      if (m < complMedian[feed] - 0.04) return "records_missing";
+      if (m > complMedian[feed] + 0.04) return "records_duplicated";
+      return "alert_rate_drop";
+    }
+    function level(r, lo, hi, sig) {
+      const [num, den] = D.raw[sig]; let n = 0, d = 0;
+      for (let j = Math.max(0, lo); j < Math.min(r.length, hi); j++) { n += r[j][num]; d += den ? r[j][den] : 1; }
+      return d ? n / d : NaN;
+    }
+    function candidates(feed, r, anchor, sig, lookback) {
+      return D.changes.filter((c) => c.feed === feed && idx(c.ts) >= anchor - lookback && idx(c.ts) <= anchor + 1).map((c) => {
+        const t = idx(c.ts), before = level(r, Math.floor(t) - 24, Math.floor(t), sig), after = level(r, Math.ceil(t), Math.ceil(t) + 24, sig);
+        const shift = (after - before) * D.direction[sig], typeFits = D.signatures[sig].types.includes(c.change_type);
+        return { ...c, t, before, after, shift, typeFits, explains: typeFits && shift > 0.1 * Math.abs(before) };
+      }).sort((a, b) => (b.explains - a.explains) || ((isNaN(b.shift) ? -Infinity : b.shift) - (isNaN(a.shift) ? -Infinity : a.shift)));
+    }
+    function refineStart(r, s, e, sig) {
+      const [num, den] = D.raw[sig], lo = Math.max(0, s - 48);
+      let n = 0, d = 0; for (let j = lo; j <= e; j++) { n += r[j][num]; d += den ? r[j][den] : 1; }
+      let n1 = 0, d1 = 0, best = 0, bestJ = s;
+      for (let j = lo + 1; j <= e; j++) {
+        n1 += r[j - 1][num]; d1 += den ? r[j - 1][den] : 1;
+        const d2 = d - d1; if (!d1 || !d2) continue;
+        const g = Math.abs(n1 / d1 - (n - n1) / d2) * Math.sqrt(d1 * d2 / (d1 + d2));
+        if (g > best) { best = g; bestJ = j; }
+      }
+      return bestJ;
+    }
+    const BLAST = [["records_screened", "records screened"], ["missed_alerts", "alerts not raised"],
+      ["missed_fraud_inr", "confirmed fraud not alerted"], ["missing_records", "records never loaded"],
+      ["duplicate_records", "duplicate records"], ["late_alerts", "alerts past SLA"]];
+    function investigate(inc, flagPct, lookback) {
+      const r = rows[inc.feed], win = breachWindow(r, Math.floor(idx(inc.detected_at)), flagPct);
+      if (!win) return { found: false };
+      let [s, e] = win; const sig = signature(r, s, e, inc.feed);
+      const cands = candidates(inc.feed, r, s, sig, lookback), cause = cands[0] && cands[0].explains ? cands[0] : null;
+      const anchor = s; s = refineStart(r, s, e, sig); if (cause) s = Math.max(s, Math.ceil(cause.t));
+      const b = { hours: e - s + 1 }; for (const [k] of BLAST) b[k] = 0;
+      for (let j = s; j <= e; j++) { b.records_screened += r[j].unique_refs; for (const [k] of BLAST.slice(1)) b[k] += r[j][k]; }
+      b.missed_fraud = r.slice(s, e + 1).reduce((a, x) => a + x.missed_fraud, 0);
+      return { found: true, s, e, anchor, sig, cands, cause, b };
+    }
+    function note(inc, x) {
+      const b = x.b, cause = x.cause;
+      const fmt = (v) => (Math.abs(v) < 1 ? v.toFixed(3) : v.toFixed(1)).replace(/\.?0+$/, "");
+      return `${inc.incident_id}: ${inc.control} breach on the ${inc.feed} feed.
+What broke: ${D.signatures[x.sig].label.toLowerCase()}.
+Breach window: ${fmtHour(x.s)} to ${fmtHour(x.e)} (${b.hours} h); detected ${fmtTs(inc.detected_at)}.
+${cause ? `Cause: change ${cause.change_id} (${cause.description}) at ${fmtTs(cause.ts)}. Across it the metric moved from ${fmt(cause.before)} to ${fmt(cause.after)}.`
+        : "Cause: no logged change on this feed explains it. Treat as upstream until the source team confirms."}
+Blast radius: ${b.records_screened} records screened, ${b.missed_alerts} alerts not raised, ${b.missed_fraud} confirmed fraud not alerted (INR ${Math.round(b.missed_fraud_inr).toLocaleString("en-IN")}), ${b.missing_records} records never loaded, ${b.duplicate_records} duplicates, ${b.late_alerts} alerts past SLA.
+Corrective action: ${inc.corrective_action}. Owner: ${inc.owner_team}. Status: ${inc.remediation_status}.`;
+    }
+
+    // Timeline chart of the metric that broke.
+    function chart(inc, x) {
+      const r = rows[inc.feed], det = idx(inc.detected_at);
+      const lo = Math.max(0, x.s - 48), hi = Math.min(r.length - 1, x.e + 24);
+      const metric = D.signatures[x.sig].metric, scale = metric === "lag_min" ? 1 : 100;
+      const ys = r.slice(lo, hi + 1).map((p) => p[metric] * scale), yMax = Math.max(...ys) * 1.1 || 1;
+      const W = 760, Hh = 220, L = 44, R = 10, T = 12, B = 28;
+      const X = (i) => L + (i - lo) / (hi - lo) * (W - L - R), Y = (v) => T + (1 - v / yMax) * (Hh - T - B);
+      const pts = ys.map((v, k) => `${X(lo + k).toFixed(1)},${Y(v).toFixed(1)}`).join(" ");
+      const changes = D.changes.filter((c) => c.feed === inc.feed && idx(c.ts) >= lo && idx(c.ts) <= hi);
+      const days = []; for (let i = Math.ceil(lo / 24) * 24; i <= hi; i += 24) days.push(i);
+      const unit = metric === "lag_min" ? "min" : "%";
+      return `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${esc(D.signatures[x.sig].label)}, ${fmtHour(lo)} to ${fmtHour(hi)}">
+        <rect x="${X(x.s)}" y="${T}" width="${Math.max(2, X(x.e) - X(x.s))}" height="${Hh - T - B}" fill="var(--window)"/>
+        ${days.map((i) => `<line x1="${X(i)}" x2="${X(i)}" y1="${T}" y2="${Hh - B}" stroke="var(--line)"/><text x="${X(i) + 3}" y="${Hh - 10}" font-size="11" fill="var(--text-2)">${fmtHour(i).slice(0, 5)}</text>`).join("")}
+        <text x="4" y="${T + 10}" font-size="11" fill="var(--text-2)">${Math.round(yMax)} ${unit}</text>
+        <text x="4" y="${Hh - B}" font-size="11" fill="var(--text-2)">0</text>
+        <line x1="${L}" x2="${W - R}" y1="${Hh - B}" y2="${Hh - B}" stroke="var(--text-2)"/>
+        <polyline points="${pts}" fill="none" stroke="var(--chart)" stroke-width="1.6"/>
+        ${changes.map((c, k) => { const isCause = x.cause && c.change_id === x.cause.change_id;
+          return `<line x1="${X(idx(c.ts))}" x2="${X(idx(c.ts))}" y1="${T}" y2="${Hh - B}" stroke="${isCause ? "var(--red)" : "var(--text-2)"}" stroke-width="${isCause ? 2 : 1}" stroke-dasharray="${isCause ? "" : "2 3"}"/>
+            <text x="${X(idx(c.ts)) + 3}" y="${T + 12 + (k % 3) * 14}" font-size="11" fill="${isCause ? "var(--red)" : "var(--text-2)"}">${esc(c.change_id)}</text>`; }).join("")}
+        <line x1="${X(det)}" x2="${X(det)}" y1="${T}" y2="${Hh - B}" stroke="var(--blue)" stroke-width="1.5" stroke-dasharray="6 3"/>
+        <text x="${X(det) + 3}" y="${T + 58}" font-size="11" fill="var(--blue)">detected</text>
+      </svg>
+      <div class="legend"><span><i style="background:var(--window)"></i>breach window</span><span><i style="background:var(--red)"></i>cause</span>
+        <span><i style="background:var(--text-2)"></i>other logged change</span><span><i style="background:var(--blue)"></i>detected</span></div>`;
+    }
+
+    const STATUS = { Closed: "b-green", "In progress": "b-blue", Open: "b-amber" };
+    const state = { inc: 0, flagPct: D.defaults.flagPct, lookback: D.defaults.lookbackH };
+
+    function render() {
+      document.getElementById("look-out").textContent = `${state.lookback} h`;
+      const all = D.incidents.map((inc) => investigate(inc, state.flagPct, state.lookback));
+      const match = all.filter((x, n) => x.found && ((x.cause && x.cause.change_id) || "") === D.incidents[n].documented_cause_change_id).length;
+      document.getElementById("k-manual").textContent = `${D.metrics.manual_rca_h_median} h`;
+      document.getElementById("k-pipe").textContent = `${D.metrics.pipeline_rca_h.toFixed(1)} h`;
+      document.getElementById("k-causes").textContent = `${match} of ${D.incidents.length}`;
+
+      document.getElementById("list").innerHTML = D.incidents.map((inc, n) => `<button aria-current="${n === state.inc}" data-n="${n}">
+        <span class="id">${inc.incident_id}</span><span class="badge ${STATUS[inc.remediation_status]}">${inc.remediation_status}</span>
+        <small>${esc(inc.control)}, ${inc.feed}</small><small>Detected ${fmtTs(inc.detected_at)}</small></button>`).join("");
+
+      const inc = D.incidents[state.inc], x = all[state.inc], body = document.getElementById("body");
+      const head = `<div class="title-row"><h2>${inc.incident_id} ${esc(inc.control)}, ${inc.feed} feed</h2>
+        <span class="badge ${STATUS[inc.remediation_status]}">${inc.remediation_status}</span></div>`;
+      if (!x.found) {
+        body.innerHTML = `${head}<p class="muted">The detector flagged no hours within 6 h of the detection time at this setting. Raise "Detector flags the most unusual" to widen it.</p>`;
+        return;
+      }
+      const filed = inc.documented_cause_change_id || "";
+      const agrees = ((x.cause && x.cause.change_id) || "") === filed;
+      const why = (c) => c.explains ? (x.cause && c.change_id === x.cause.change_id ? "Cause" : "Also fits, smaller shift")
+        : !c.typeFits ? "Ruled out: this change type can't move this metric" : "Ruled out: metric did not move across it";
+      const v = (n) => isNaN(n) ? "n/a" : (Math.abs(n) < 1 ? n.toFixed(3) : n.toFixed(1));
+      body.innerHTML = `${head}
+        <h3>${esc(D.signatures[x.sig].label)}</h3>${chart(inc, x)}
+        <h3>Root cause</h3>
+        <dl class="facts">
+          <dt>Breach window</dt><dd>${fmtHour(x.s)} to ${fmtHour(x.e)} (${x.b.hours} h)</dd>
+          <dt>Detected</dt><dd>${fmtTs(inc.detected_at)}, ${Math.round(idx(inc.detected_at) - x.s)} h after the breach started</dd>
+          <dt>Cause</dt><dd>${x.cause ? `<b>${esc(x.cause.change_id)}</b> ${esc(x.cause.description)} at ${fmtTs(x.cause.ts)}` : "<b>No logged change explains it.</b> Treat as upstream until the source team confirms."}
+            <span class="badge ${agrees ? "b-green" : "b-amber"}">${agrees ? "Matches filed RCA" : `Filed RCA says ${filed || "no change"}`}</span></dd>
+        </dl>
+        <div class="scroll"><table aria-label="Changes checked"><thead><tr><th>Change</th><th>Type</th><th>Time</th><th>Before</th><th>After</th><th>Result</th></tr></thead><tbody>
+          ${x.cands.length ? x.cands.map((c) => `<tr><td>${esc(c.change_id)}</td><td>${esc(c.change_type)}</td><td>${fmtTs(c.ts)}</td><td>${v(c.before)}</td><td>${v(c.after)}</td><td>${why(c)}</td></tr>`).join("")
+            : `<tr><td colspan="6" class="muted">No logged changes on this feed in the look-back window. Lengthen it to check older changes.</td></tr>`}
+        </tbody></table></div>
+        <h3>Blast radius</h3>
+        <div class="tiles">${BLAST.map(([k, label]) => { const val = x.b[k]; const shown = k === "missed_fraud_inr" ? (val ? inr(val) : "0") : val.toLocaleString("en-IN");
+          return `<div class="tile ${val ? "" : "zero"}"><b>${shown}</b><span>${label}${k === "missed_fraud_inr" && val ? ` (${x.b.missed_fraud} cases)` : ""}</span></div>`; }).join("")}</div>
+        <h3>Corrective action</h3>
+        <p style="margin:0">${esc(inc.corrective_action)}. Owner: ${esc(inc.owner_team)}.</p>
+        <h3><label for="draft">RCA draft for audit</label></h3>
+        <textarea id="draft">${esc(note(inc, x))}</textarea>
+        <div class="note-actions"><button class="btn btn-accent" id="copy">Copy RCA draft</button><span class="muted" id="copied" role="status"></span></div>`;
+      document.getElementById("copy").onclick = () => navigator.clipboard.writeText(document.getElementById("draft").value)
+        .then(() => (document.getElementById("copied").textContent = "Copied"), () => (document.getElementById("copied").textContent = "Copy failed. Select the text and copy it."));
+    }
+
+    document.getElementById("list").addEventListener("click", (ev) => { const b = ev.target.closest("button"); if (b) { state.inc = +b.dataset.n; render(); document.querySelector(`[data-n="${state.inc}"]`).focus(); } });
+    const sens = document.getElementById("sens"), look = document.getElementById("look");
+    sens.value = state.flagPct; look.value = state.lookback;
+    sens.onchange = () => { state.flagPct = +sens.value; render(); };
+    look.oninput = () => { state.lookback = +look.value; render(); };
+    render();
+
     // Intro dialog from project.json (copied next to this page by check.sh); shown once per browser.
     const intro = document.getElementById("intro");
     fetch("project.json").then((r) => r.json()).then(({ intro: i }) => {
-      const rows = [["The problem", i.problem], ["Evidence", i.evidence], ["What this does", i.solution], ["Try first", i.tryFirst]];
-      document.getElementById("intro-body").innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd></dd>`).join("");
-      document.querySelectorAll("#intro-body dd").forEach((dd, n) => (dd.textContent = rows[n][1]));
+      const items = [["The problem", i.problem], ["Evidence", i.evidence], ["What this does", i.solution], ["Try first", i.tryFirst]];
+      document.getElementById("intro-body").innerHTML = items.map(([k]) => `<dt>${k}</dt><dd></dd>`).join("");
+      document.querySelectorAll("#intro-body dd").forEach((dd, n) => (dd.textContent = items[n][1]));
       if (!localStorage.getItem("introSeen")) { intro.showModal(); localStorage.setItem("introSeen", "1"); }
     }).catch(() => {});
     document.getElementById("about").onclick = () => intro.showModal();

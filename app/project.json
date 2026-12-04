@@ -1,0 +1,13 @@
+{
+  "title": "Root cause for a fraud-control breach in minutes, not 28 hours",
+  "summary": "Fraud-control breaches need a documented root cause for audit, and that work is slow and manual. I built SQL, Python and an anomaly detector that rebuild the breach timeline, test every logged change and size the blast radius. On six planted breaches in synthetic data it named the right cause in all six. Blaming the nearest change got three right.",
+  "pitch": "I built a root-cause pipeline for fraud-control breaches: it finds when the breach started, tests every logged change and sizes what slipped through. On synthetic data it named all 6 causes; blaming the nearest change got 3.",
+  "headlineMetric": "Median hours from breach detection to documented root cause: 27.8 h manual → 2.0 h (pipeline run plus an assumed 2 h review), synthetic data",
+  "skills": ["SQL", "Python", "Tableau", "Machine learning", "AI prototyping"],
+  "intro": {
+    "problem": "When a fraud control breaks, an analyst spends about a day pulling transactions, job logs and change records to find out why.",
+    "evidence": "Citi's Mumbai Business Analytics posting lists root-cause analysis for control breaches, report failures and production incidents, using PySpark, SQL, Autosys and Tableau.",
+    "solution": "For each incident it finds the breach window, tests every logged change against the metric that broke, sizes the blast radius and drafts the RCA note. All data is synthetic.",
+    "tryFirst": "Open INC-01: the nearest change is a scheduler edit, but the pipeline ties the breach to the rule change before it. Then set the look-back to 6 h and watch causes drop."
+  }
+}

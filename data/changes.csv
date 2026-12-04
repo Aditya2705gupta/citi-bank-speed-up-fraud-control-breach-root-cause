@@ -1,0 +1,34 @@
+change_id,ts,feed,change_type,description
+CHG-N12,2026-09-05 01:26:00,cards,infra_patch,OS patch on batch server
+CHG-01,2026-09-05 09:40:00,payments,rule_config,Fraud rule parameter file redeployed
+CHG-D1,2026-09-05 09:50:00,payments,infra_patch,OS patch on batch server
+CHG-N18,2026-09-05 13:47:00,payments,job_schedule,Autosys calendar for scoring job edited
+CHG-N01,2026-09-06 08:39:00,swift,job_rerun,Loader job force-restarted after a timeout
+CHG-N09,2026-09-06 12:53:00,payments,job_schedule,Autosys calendar for scoring job edited
+CHG-N11,2026-09-10 21:42:00,swift,job_rerun,Loader job force-restarted after a timeout
+CHG-N03,2026-09-13 02:31:00,cards,rule_config,Fraud rule parameter file redeployed
+CHG-02,2026-09-14 14:40:00,cards,schema,Upstream file layout changed (new optional column)
+CHG-N25,2026-09-15 08:38:00,payments,job_rerun,Loader job force-restarted after a timeout
+CHG-N20,2026-09-20 19:33:00,cards,schema,Upstream file layout changed (new optional column)
+CHG-03,2026-09-22 07:40:00,swift,job_schedule,Autosys calendar for scoring job edited
+CHG-D3,2026-09-22 07:50:00,swift,infra_patch,OS patch on batch server
+CHG-N14,2026-09-22 20:29:00,payments,job_schedule,Autosys calendar for scoring job edited
+CHG-N17,2026-09-25 15:54:00,swift,schema,Upstream file layout changed (new optional column)
+CHG-N02,2026-09-26 23:05:00,cards,infra_patch,OS patch on batch server
+CHG-N19,2026-09-28 18:41:00,swift,rule_config,Fraud rule parameter file redeployed
+CHG-N06,2026-10-01 00:10:00,cards,schema,Upstream file layout changed (new optional column)
+CHG-N05,2026-10-01 19:50:00,swift,rule_config,Fraud rule parameter file redeployed
+CHG-04,2026-10-03 10:40:00,payments,job_rerun,Loader job force-restarted after a timeout
+CHG-N08,2026-10-03 17:27:00,payments,job_schedule,Autosys calendar for scoring job edited
+CHG-N15,2026-10-03 19:44:00,cards,rule_config,Fraud rule parameter file redeployed
+CHG-N22,2026-10-08 18:05:00,payments,job_rerun,Loader job force-restarted after a timeout
+CHG-05,2026-10-11 07:40:00,swift,rule_config,Fraud rule parameter file redeployed
+CHG-N13,2026-10-11 16:45:00,payments,job_rerun,Loader job force-restarted after a timeout
+CHG-N04,2026-10-15 03:43:00,cards,job_rerun,Loader job force-restarted after a timeout
+CHG-N23,2026-10-17 01:26:00,cards,infra_patch,OS patch on batch server
+CHG-N07,2026-10-17 21:24:00,cards,job_rerun,Loader job force-restarted after a timeout
+CHG-N24,2026-10-21 12:53:00,payments,schema,Upstream file layout changed (new optional column)
+CHG-N10,2026-10-22 11:16:00,swift,infra_patch,OS patch on batch server
+CHG-D6,2026-10-22 12:50:00,cards,infra_patch,OS patch on batch server
+CHG-N16,2026-10-26 08:21:00,cards,job_rerun,Loader job force-restarted after a timeout
+CHG-N21,2026-10-27 10:09:00,cards,job_schedule,Autosys calendar for scoring job edited

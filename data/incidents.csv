@@ -1,0 +1,7 @@
+incident_id,feed,control,detected_at,rca_documented_at,documented_cause_change_id,true_kind,true_breach_start,true_breach_end,corrective_action,owner_team,remediation_status
+INC-01,payments,Fraud rule alert rate,2026-09-06 08:15:00,2026-09-08 01:30:00,CHG-01,rule_config,2026-09-05 10:00:00,2026-09-08 04:00:00,Restore rule cutoff; add a parameter-file diff check before deploy,Fraud strategy,Closed
+INC-02,cards,Feed control total,2026-09-14 17:15:00,2026-09-15 12:30:00,CHG-02,feed_truncation,2026-09-14 15:00:00,2026-09-15 15:00:00,Fix parser for new column; block loads when control total is off by more than 1%,Data engineering,Closed
+INC-03,swift,Scoring job SLA,2026-09-22 13:15:00,2026-09-23 00:30:00,CHG-03,job_delay,2026-09-22 08:00:00,2026-09-23 03:00:00,Restore calendar; add a job-start SLA alert,Production support,Closed
+INC-04,payments,Feed control total,2026-10-03 13:15:00,2026-10-04 05:30:00,CHG-04,duplicate_load,2026-10-03 11:00:00,2026-10-04 08:00:00,Make loader idempotent on txn_ref; dedupe affected alerts,Data engineering,Closed
+INC-05,swift,Fraud rule alert rate,2026-10-12 12:15:00,2026-10-14 00:30:00,CHG-05,rule_config,2026-10-11 09:00:00,2026-10-14 03:00:00,Restore rule cutoff; add a parameter-file diff check before deploy,Fraud strategy,In progress
+INC-06,cards,Feed control total,2026-10-22 14:15:00,2026-10-24 18:30:00,,feed_outage,2026-10-22 13:00:00,2026-10-24 21:00:00,Agree recovery SLA with upstream team; add a zero-volume alert,Upstream payments ops,Open

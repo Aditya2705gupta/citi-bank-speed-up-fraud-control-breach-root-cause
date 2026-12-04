@@ -2,28 +2,182 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Speed up fraud-control breach root-cause analysis for the Business Analytics team</title>
+  <title>Root cause for a fraud-control breach in minutes, not 28 hours</title>
   <style>
     @page { margin: 18mm; }
-    body { font: 11pt/1.5 Georgia, serif; color: #222; max-width: 680px; margin: 0 auto; }
-    h1 { font-size: 22pt; margin: 0 0 4px; }
-    h2 { font: 600 13pt Helvetica, Arial, sans-serif; margin: 24px 0 6px; }
+    body { font: 11pt/1.55 Georgia, serif; color: #222; max-width: 680px; margin: 0 auto; }
+    h1 { font-size: 22pt; margin: 0 0 4px; line-height: 1.2; }
+    h2 { font: 600 13pt Helvetica, Arial, sans-serif; margin: 26px 0 6px; }
+    h3 { font: 600 11pt Helvetica, Arial, sans-serif; margin: 16px 0 4px; }
     .sub, .note { font: 9pt Helvetica, Arial, sans-serif; color: #666; }
-    table { border-collapse: collapse; width: 100%; font: 9.5pt Helvetica, Arial, sans-serif; }
-    th, td { border-bottom: 1px solid #ddd; padding: 5px 8px; text-align: left; }
+    table { border-collapse: collapse; width: 100%; font: 9.5pt Helvetica, Arial, sans-serif; margin: 8px 0; }
+    th, td { border-bottom: 1px solid #ddd; padding: 5px 8px; text-align: left; vertical-align: top; }
+    th { color: #555; }
+    td.n { text-align: right; font-variant-numeric: tabular-nums; }
     img { max-width: 100%; }
+    .kpi { display: flex; gap: 0; border: 1px solid #ccc; margin: 14px 0; font-family: Helvetica, Arial, sans-serif; }
+    .kpi div { flex: 1; padding: 10px 12px; border-right: 1px solid #ccc; } .kpi div:last-child { border-right: 0; }
+    .kpi b { display: block; font-size: 18pt; } .kpi span { font-size: 8.5pt; color: #555; }
+    pre { font: 8.5pt/1.45 Menlo, Consolas, monospace; background: #f4f4f1; padding: 10px; white-space: pre-wrap; }
+    .page { page-break-before: always; }
   </style>
 </head>
 <body>
-  <h1>Speed up fraud-control breach root-cause analysis for the Business Analytics team</h1>
-  <p class="sub">An independent project on Citi Bank by Aditya Gupta, NSUT. Synthetic data.</p>
-  <h2>Problem</h2><p>REPLACE: problem and public evidence.</p>
-  <h2>The customer</h2><p>REPLACE: who feels it, where in their journey, real quotes.</p>
-  <h2>Product thinking</h2><p>REPLACE: why this first, success and guardrail metrics, smallest version, trade-off.</p>
-  <h2>Approach</h2><p>REPLACE: data, SQL, model, prototype.</p>
-  <h2>Findings</h2><p>REPLACE: numbers from the code, with a table or chart.</p>
-  <h2>Recommendation</h2><p>REPLACE: what to change, who owns it, expected impact, how to test it.</p>
-  <h2>How I used AI</h2><p>REPLACE: what Claude generated, what was checked by hand, one correction.</p>
-  <p class="note">Not affiliated with or endorsed by Citi Bank.</p>
+  <h1>Root cause for a fraud-control breach in minutes, not 28 hours</h1>
+  <p class="sub">An independent project on Citi Bank by Aditya Gupta, B.Tech, NSUT. Synthetic data, generated to match public
+    facts. Findings are illustrative, not Citi's numbers. Not affiliated with or endorsed by Citi Bank.</p>
+
+  <div class="kpi">
+    <div><b>27.8 h → 2.0 h</b><span>median detection to documented cause (2.0 h = run time plus an assumed 2 h review)</span></div>
+    <div><b>6 of 6</b><span>causes matching the filed RCA. Blaming the latest change: 3 of 6</span></div>
+    <div><b>≤ 1 h</b><span>error in the breach start, every incident</span></div>
+  </div>
+
+  <h2>1. Problem</h2>
+  <p>Citi's Mumbai Business Analytics Senior Analyst posting gives the team fraud detection and monitoring support,
+    root-cause analysis for control breaches, report failures and production incidents, and corrective-action and audit
+    remediation work. The pipelines run on PySpark, Python, SQL, Spark and Autosys, with reporting in Tableau or Power BI
+    (<a href="https://jobs.citi.com/job/mumbai/business-analytics-senior-analyst-assistant-vice-president/287/103370617584">job posting</a>).
+    Citi India has served only institutional clients since it sold its consumer business to Axis Bank in March 2023
+    (<a href="https://www.moneycontrol.com/banking/after-selling-retail-business-to-axis-citi-india-builds-rs-1-lakh-crore-institutional-asset-book-article-14011787.html">Moneycontrol</a>),
+    so the feeds modelled here are corporate payments, cross-border SWIFT and commercial cards.</p>
+  <p>When a fraud control breaks, the control stays broken until someone finds out why. That root-cause work is
+    manual: pull transactions, job logs and the change log, line them up, pick a suspect, count the damage and write
+    it up for audit. In the synthetic incident log it takes a median of 27.8 hours from detection, and up to 52.2.</p>
+
+  <h2>2. The customer</h2>
+  <p>The person who feels this is the analyst holding the breach ticket. Behind them is the risk and control team that
+    needs a cause it can file. Their day goes: a control alerts; they work out when the breach really started (not
+    when it was noticed); they pick the change that caused it; they count what slipped through; they write the note
+    and chase the fix. The pain is in step three. With a busy change log, the latest change is the obvious suspect,
+    and in this data it was the wrong one in half the incidents. Public reviews don't describe this internal team's
+    work, so the posting's own duties are the evidence I used.</p>
+
+  <h2>3. Product thinking</h2>
+  <p><b>Why first:</b> RCA time limits everything after it. Here, 157 of 252 breach hours (62%) fell between detection
+    and the documented cause. <b>Success metric:</b> hours from detection to documented root cause.
+    <b>Guardrail:</b> the cause must match the filed RCA, and when no logged change fits, the pipeline must say so
+    rather than guess. <b>Smallest version:</b> one screen per incident with the breach window, the tested
+    candidate changes, the blast radius and an editable draft note. No auto-filing. <b>Trade-off:</b> a change only
+    counts if its type can move the broken metric (a rule change can drop the alert rate; an OS patch can't). That
+    hand-written mapping can miss unusual causes, but each verdict fits in one line an auditor can check.
+    <b>Next test:</b> shadow mode on real incidents for a quarter.</p>
+
+  <h2 class="page">4. Approach</h2>
+  <h3>Data (synthetic, fixed seed)</h3>
+  <table>
+    <tr><th>Table</th><th>Grain</th><th class="n">Rows</th></tr>
+    <tr><td>transactions</td><td>one screened record: feed, amount, new beneficiary, risk score, alerted, confirmed fraud</td><td class="n">45,249</td></tr>
+    <tr><td>feed_manifest</td><td>feed × hour: what the source system sent (the control total)</td><td class="n">4,320</td></tr>
+    <tr><td>job_runs</td><td>feed × hour: Autosys-style scoring job and its lag</td><td class="n">4,320</td></tr>
+    <tr><td>changes</td><td>one logged change: time, feed, type</td><td class="n">33</td></tr>
+    <tr><td>incidents</td><td>one breach: control, detection time, filed RCA time and cause, remediation</td><td class="n">6</td></tr>
+  </table>
+  <p>Six breaches were planted over 60 days: two fraud-rule config changes, a feed truncation after a schema change,
+    a feed outage with no logged change, a late scoring job after a schedule change, and a duplicate load after a job
+    rerun. Three of them also have a harmless OS patch logged just before the breach as a decoy. There are 25 more
+    random changes as noise.</p>
+  <h3>Pipeline (<code>rca.py</code>, pandas written in PySpark groupBy/agg style)</h3>
+  <ol>
+    <li><b>Hourly features</b> per feed: 6-hour completeness (loaded ÷ sent), 24-hour alert rate, job lag over 30 min.</li>
+    <li><b>Anomaly detector:</b> Isolation Forest per feed. An hour is flagged if it is in the most unusual 10% for its feed.</li>
+    <li><b>Breach window:</b> the run of flagged hours nearest the detection time (gaps up to 6 h allowed).</li>
+    <li><b>What broke:</b> job lag over SLA, completeness down, completeness up, or the alert rate down.</li>
+    <li><b>Candidate changes:</b> every change on that feed up to 48 h before the first flag. Each one is tested: can its
+      type move this metric, and did the metric move the wrong way by more than 10% across it (24 h before vs 24 h after)?</li>
+    <li><b>Breach start:</b> a one-split change-point on the raw hourly metric, never earlier than the cause.</li>
+    <li><b>Blast radius and draft note</b> from the hours in the window.</li>
+  </ol>
+  <h3>SQL on Neon Postgres (8 named queries)</h3>
+  <p>Hourly timeline with LAG and a running total; control-total breaks ranked per feed; late-job streaks (gaps and
+    islands); alert rate 24 h before vs after each change; candidate changes per incident ranked by recency; what slipped
+    through during manual RCA; RCA cycle time with PERCENTILE_CONT and ROLLUP; remediation tracker.</p>
+
+  <h2 class="page">5. Findings</h2>
+  <img src="timeline.png" alt="INC-01: the payments alert rate falls right after CHG-01; the shaded breach window runs until the fix">
+  <p class="note">INC-01, payments feed. Red: the rule redeploy CHG-01. Dashed blue: when it was detected, 22 h later.</p>
+
+  <h3>Cause and breach start, per incident</h3>
+  <table>
+    <tr><th>Incident</th><th>What broke</th><th>Pipeline cause</th><th>Latest change before detection</th><th class="n">Manual RCA h</th></tr>
+    <tr><td>INC-01 payments</td><td>Alert rate fell</td><td>CHG-01 rule config</td><td>CHG-N18 job schedule (wrong)</td><td class="n">41.2</td></tr>
+    <tr><td>INC-02 cards</td><td>Records missing</td><td>CHG-02 schema</td><td>CHG-02 (right)</td><td class="n">19.2</td></tr>
+    <tr><td>INC-03 swift</td><td>Job late</td><td>CHG-03 job schedule</td><td>CHG-D3 OS patch (wrong)</td><td class="n">11.2</td></tr>
+    <tr><td>INC-04 payments</td><td>Records duplicated</td><td>CHG-04 job rerun</td><td>CHG-04 (right)</td><td class="n">16.2</td></tr>
+    <tr><td>INC-05 swift</td><td>Alert rate fell</td><td>CHG-05 rule config</td><td>CHG-05 (right)</td><td class="n">36.2</td></tr>
+    <tr><td>INC-06 cards</td><td>Records missing</td><td>No logged change</td><td>CHG-D6 OS patch (wrong)</td><td class="n">52.2</td></tr>
+  </table>
+  <p>The pipeline matched the filed cause in 6 of 6 incidents; blaming the latest change matched 3. Its breach start
+    was within 1 hour of the planted start every time. Detection lagged the real start by a median of 3.8 h, but by
+    22 h and 27 h for the two fraud-rule breaches, which only showed up in the daily alert-rate review.</p>
+
+  <h3>What slipped through</h3>
+  <table>
+    <tr><th></th><th class="n">All breach hours</th><th class="n">Avoidable with fast RCA</th></tr>
+    <tr><td>Breach hours</td><td class="n">252</td><td class="n">157</td></tr>
+    <tr><td>Alerts not raised</td><td class="n">72</td><td class="n">36</td></tr>
+    <tr><td>Confirmed fraud not alerted</td><td class="n">15 (₹1.72 cr)</td><td class="n">11 (₹1.01 cr)</td></tr>
+    <tr><td>Records never loaded</td><td class="n">657</td><td class="n">520</td></tr>
+    <tr><td>Duplicate records</td><td class="n">124</td><td class="n">34</td></tr>
+    <tr><td>Alerts past SLA</td><td class="n">4</td><td class="n">2</td></tr>
+  </table>
+  <p class="note">"Avoidable" = breach hours after detection + 2 h review + 3 h fix. Assumptions, not measured.
+    Un-alerted fraud averaged ₹68,307 per breach hour.</p>
+
+  <h3>Detector vs hand-set thresholds</h3>
+  <table>
+    <tr><th></th><th class="n">Flagged hours</th><th class="n">Precision</th><th class="n">Recall</th><th class="n">Breaches flagged in first hour</th></tr>
+    <tr><td>Isolation Forest, top 10%</td><td class="n">435</td><td class="n">54%</td><td class="n">93%</td><td class="n">4 of 6</td></tr>
+    <tr><td>Static thresholds</td><td class="n">276</td><td class="n">79%</td><td class="n">87%</td><td class="n">4 of 6</td></tr>
+  </table>
+  <p>The thresholds are more precise. That is partly because I set them knowing what the planted breaches look like.
+    The detector catches more breach hours and needs no threshold per control. In this pipeline its job is to place
+    the breach window, not to replace monitoring.</p>
+
+  <h2 class="page">6. Prototype</h2>
+  <p>One screen (<code>app/index.html</code>). Pick an incident and see the broken metric's timeline with the breach window,
+    the changes and the detection time. Below that: the cause with every candidate change and why it was ruled in or out,
+    the blast radius, the corrective action, and an editable RCA draft with a "Copy RCA draft" button. Two inputs
+    recompute everything in the browser: how much of the data the detector flags, and how far back to look for changes.
+    Shortening the look-back to 6 h drops the match count to 4 of 6. Raising the detector to 20% drops it to 5 of 6
+    as the windows grow. The page's JavaScript gives the same results as <code>rca.py</code> at four settings
+    (checked in headless Chrome).</p>
+  <h3>Example draft note (INC-06)</h3>
+  <pre>INC-06: Feed control total breach on the cards feed.
+What broke: fewer records loaded than the source sent.
+Breach window: 10-22 13:00 to 10-25 08:00 (68 h); detected 10-22 14:15.
+Cause: no logged change on this feed explains it. Treat as upstream until the source team confirms.
+Blast radius: 114 records screened, 0 alerts not raised, 0 confirmed fraud not alerted (INR 0), 592 records never loaded, 0 duplicates, 0 alerts past SLA.
+Corrective action: Agree recovery SLA with upstream team; add a zero-volume alert. Owner: Upstream payments ops. Status: Open.</pre>
+
+  <h2>7. Recommendation</h2>
+  <p><b>Run the RCA pipeline automatically when a control alerts, and attach its draft to the ticket.</b> Owner: the
+    Business Analytics team lead in Mumbai. Expected impact on this data: 157 fewer breach hours, 36 more alerts raised,
+    11 more fraud cases (₹1.01 crore) alerted and 520 fewer records left unscreened over 60 days, if fixes land 5 h after
+    detection. How to test: shadow mode for one quarter. Analysts keep doing manual RCA while the pipeline runs
+    alongside, and the team compares cause, breach start and hours to close.</p>
+  <p>Two supporting changes: require a change type on every change record for monitored feeds (owner: production
+    support), since the cause test depends on it; and track the fraud rule's 24-hour alert rate per feed continuously
+    instead of in the daily MIS (owner: fraud strategy), since both rule breaches ran about a day unnoticed.</p>
+
+  <h2>8. Testing and limitations</h2>
+  <p>8 pytest tests pass, including three scenarios generated separately from the main data: an outage with no
+    logged change (no change blamed), a decoy patch closer than the real rule change (rule change picked; reported as
+    "not found" when detected before the low-volume feed shows the drop), and two feeds breaking at once (causes and
+    blast radius kept apart). All eight queries return rows on Neon.</p>
+  <p>Limitations: the data is synthetic, so real volumes and RCA times will differ. The change-type mapping is
+    hand-written, and a cause outside it reads as "no logged change". On a low-volume feed a rule breach only shows up
+    about a day in. "Confirmed fraud not alerted" includes any case the standard rule would also have missed. Six
+    incidents is a small test.</p>
+
+  <h2>9. How I used AI</h2>
+  <p>Claude (Claude Code) wrote the data generator, pipeline, SQL, page and RCA note template. The note is filled only
+    with computed facts and there is no live model call. I checked by hand the candidate-change query against the
+    change log, the breach starts against the planted truth, and the page's JavaScript against the Python results.
+    One correction: the first version looked for changes before a change-point estimate of the breach start. That
+    estimate drifted 4–16 h early through quiet night hours and lost two real causes, so I anchored the look-back on
+    the detector's first flag and tested each change's own before/after shift instead.</p>
+
+  <p class="note">Sources: RESEARCH.md (Muse's research) and the job posting linked above. Not affiliated with or endorsed by Citi Bank.</p>
 </body>
 </html>

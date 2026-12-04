@@ -1,0 +1,63 @@
+{
+  "incidents": 6,
+  "causes_correct": 6,
+  "nearest_change_correct": 3,
+  "breach_start_error_h_max": 1.0,
+  "manual_rca_h_median": 27.8,
+  "manual_rca_h_by_incident": [
+    41.2,
+    19.2,
+    11.2,
+    16.2,
+    36.2,
+    52.2
+  ],
+  "pipeline_rca_h": 2.0,
+  "pipeline_seconds_max": 0.007,
+  "detection_lag_h_median": 3.8,
+  "model": {
+    "precision": 0.538,
+    "recall": 0.929,
+    "flagged_hours": 435,
+    "hours_to_first_flag": [
+      7.0,
+      0.0,
+      0.0,
+      0.0,
+      7.0,
+      0.0
+    ]
+  },
+  "rules": {
+    "precision": 0.79,
+    "recall": 0.865,
+    "flagged_hours": 276,
+    "hours_to_first_flag": [
+      7.0,
+      0.0,
+      0.0,
+      0.0,
+      10.0,
+      0.0
+    ]
+  },
+  "breach_totals": {
+    "hours": 252,
+    "missed_alerts": 72,
+    "missed_fraud": 15,
+    "missed_fraud_inr": 17213352.189999998,
+    "missing_records": 657,
+    "duplicate_records": 124,
+    "late_alerts": 4
+  },
+  "avoidable_with_fast_rca": {
+    "hours": 157,
+    "missed_alerts": 36,
+    "missed_fraud": 11,
+    "missed_fraud_inr": 10145800.719999999,
+    "missing_records": 520,
+    "duplicate_records": 34,
+    "late_alerts": 2
+  },
+  "missed_fraud_inr_per_breach_hour": 68307.0
+}
