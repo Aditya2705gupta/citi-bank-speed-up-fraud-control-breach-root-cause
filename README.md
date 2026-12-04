@@ -3,7 +3,7 @@
 An independent project on **Citi Bank**, built with public information by Aditya Gupta, B.Tech, NSUT.
 It is not affiliated with or endorsed by Citi Bank.
 
-**Live prototype:** {{LIVE_URL}}  |  **Report:** [report/report.pdf](report/report.pdf)
+**Live prototype:** https://citi-bank-speed-up-fraud-control-br.vercel.app  |  **Report:** [report/report.pdf](report/report.pdf)
 
 > Synthetic data, generated to match public facts. Findings are illustrative, not the company's real numbers.
 
