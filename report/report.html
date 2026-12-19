@@ -135,10 +135,13 @@
     the breach window, not to replace monitoring.</p>
 
   <h2 class="page">6. Prototype</h2>
-  <p>One screen (<code>app/index.html</code>). Pick an incident and see the broken metric's timeline with the breach window,
-    the changes and the detection time. Below that: the cause with every candidate change and why it was ruled in or out,
-    the blast radius, the corrective action, and an editable RCA draft with a "Copy RCA draft" button. Two inputs
-    recompute everything in the browser: how much of the data the detector flags, and how far back to look for changes.
+  <p>One page (<code>app/index.html</code>) with a switch between two views. The analyst view walks the INC-01 alert
+    in a phone mock styled like Citi's app: breach window, changes tested, blast radius, RCA draft, sent for review. A
+    "Today: by hand" mode shows the same alert worked manually, where the latest change gets blamed first. The Citi
+    risk team view lists all six incidents: the broken metric's timeline with the breach window, the changes and the
+    detection time; the cause with every candidate change and why it was ruled in or out; the blast radius, the
+    corrective action and the RCA draft with a "Copy RCA draft" button. Two inputs recompute everything in the browser:
+    how much of the data the detector flags, and how far back to look for changes.
     Shortening the look-back to 6 h drops the match count to 4 of 6. Raising the detector to 20% drops it to 5 of 6
     as the windows grow. The page's JavaScript gives the same results as <code>rca.py</code> at four settings
     (checked in headless Chrome).</p>

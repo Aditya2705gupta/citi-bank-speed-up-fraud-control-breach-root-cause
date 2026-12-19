@@ -112,17 +112,28 @@ All run on Neon Postgres by `python helpers.py` (row counts from that run).
 
 ## Walkthrough
 
-Open `app/index.html`.
-1. The top row shows the headline: 27.8 h manual vs 2.0 h, and how many causes match the filed RCA at the current
-   settings (6 of 6).
-2. **INC-01** is selected. The chart shows the payments alert rate falling right after CHG-01 (red line), with the
-   breach window shaded and the detection 22 h later. The table shows CHG-D1 and CHG-N18 ruled out because their
-   type can't move the alert rate.
-3. Drag **"Look for changes up to"** down to 6 h. The match count drops to 4 of 6, because the real causes of INC-01
+Open `app/index.html` (or press **Guide me** for a step-by-step tour). The flowchart at the top compares today's
+manual RCA with the fix. A switch below it moves between the analyst view (the default) and the Citi risk team view.
+
+**Analyst view** (the analyst who gets the INC-01 alert, in a phone mock styled like Citi's app):
+1. Tap **Run root-cause check**. The breach started 09-05 10:00, 22 h before the alert, and the chart shows the
+   payments alert rate falling right after CHG-01.
+2. Tap **Test logged changes**. CHG-01 (rule redeploy) is the cause; CHG-D1 and CHG-N18, the latest change before the
+   alert, are ruled out because their type can't move the alert rate.
+3. Tap **Size the blast radius**, then **Draft RCA note**, then **Send RCA for review**: about 2 h from alert to a
+   documented cause, against 41 h by hand for this incident.
+4. Switch to **Today: by hand** and tap through: the latest change (CHG-N18) gets blamed first, and the cause is
+   documented 41 h after the alert.
+
+**Citi risk team view** (all six incidents):
+1. The top row shows 27.8 h manual vs 2.0 h, how many causes match the filed RCA at the current settings (6 of 6),
+   and how many "blame the latest change" gets right (3 of 6).
+2. Drag **"Look for changes up to"** down to 6 h. The match count drops to 4 of 6, because the real causes of INC-01
    and INC-05 now fall outside the look-back window. Move it back to 48 h.
-4. Set **"Detector flags the most unusual"** to 5%. Breach windows shrink and the blast radius tiles update.
-5. Open **INC-06**. No logged change explains it, and the note says to treat it as upstream.
-6. Edit the RCA draft if needed and press **Copy RCA draft**.
+3. Set **"Detector flags the most unusual"** to 5%. Breach windows shrink and the blast radius tiles update.
+4. Open **INC-06**. No logged change explains it, and the note says to treat it as upstream. **Copy RCA draft**
+   copies the note.
+5. **Check the numbers** links to the SQL queries and CSV files behind each number.
 
 ## Tested with
 

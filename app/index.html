@@ -1,124 +1,350 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>Control breach root cause</title>
+  <title>Control breach root cause in minutes, not 28 hours</title>
   <style>
     :root {
-      --page: #f6f6f4; --panel: #ffffff; --text: #1d1f21; --text-2: #5c6166; --line: #dcdcd7; --soft: #eeeeea;
-      --accent: #0b5f6b; --accent-text: #ffffff;
-      --green: #1f7a3d; --green-bg: #e4f2e8; --blue: #1d5fa8; --blue-bg: #e3edf8;
-      --amber: #8a5a00; --amber-bg: #fbefd5; --red: #b3261e; --red-bg: #f9e3e1;
-      --window: #f3dfc4; --chart: #2b2f33; --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      --page: #f3f5f8; --panel: #fff; --text: #172231; --text-2: #556173; --line: #dde2ea;
+      --accent: #056dae; --accent-ink: #fff; --accent-bg: #e3f0fa; --accent-text: #04548a;
+      --green: #1d7a46; --green-bg: #e5f4eb; --amber: #8f5600; --amber-bg: #fdf1dc; --red: #b3261e; --red-bg: #fbe9e8;
+      --blue: #04548a; --blue-bg: #e3f0fa;
+      --slate: #24303f; --slate-bg: #eceff3; --panel-line: #d5dbe3; --track-off: #c3cad3; --frame: #1b1d22;
+      --howto-bg: #fff8e6; --howto-line: #f0d28a; --window: #f3dfc4; --chart: #2b2f33; --soft: #eef1f5;
+      --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      /* the phone keeps Citi's own light look in both themes */
+      --app-bg: #f2f4f7; --app-card: #fff; --app-text: #1a2433; --app-text-2: #586274; --app-line: #e1e5eb;
+      --app-navy: #003b70; --app-blue: #056dae; --app-green: #1d7a46; --app-green-bg: #e5f4eb;
+      --app-amber: #8f5600; --app-amber-bg: #fdf1dc; --app-red: #b3261e; --app-red-bg: #fbe9e8;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --page: #0f1319; --panel: #191f27; --text: #e7eaee; --text-2: #a3acb8; --line: #2f3641;
+      --accent: #3d9be0; --accent-ink: #06121d; --accent-bg: #13283a; --accent-text: #8cc7f2;
+      --green: #5cc985; --green-bg: #17301f; --amber: #e8bd6a; --amber-bg: #2f2711; --red: #ff8a80; --red-bg: #3a1c1c;
+      --blue: #8cc7f2; --blue-bg: #13283a;
+      --slate: #070a0e; --slate-bg: #141920; --panel-line: #29303a; --track-off: #3a414b; --frame: #000;
+      --howto-bg: #2f2711; --howto-line: #6b5520; --window: #4a3a22; --chart: #dfe3e8; --soft: #232a34;
     }
     * { box-sizing: border-box; }
-    body { font: 15px/1.45 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; margin: 0; color: var(--text); background: var(--page); }
-    header, main, footer { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
-    header { display: flex; align-items: center; gap: 12px; padding-top: 20px; flex-wrap: wrap; }
-    h1 { font-size: 20px; margin: 0; flex: 1; min-width: 220px; }
-    h2 { font-size: 17px; margin: 0; }
+    body { font: 15px/1.45 "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; margin: 0; color: var(--text); background: var(--page); }
+    header, main, footer, .story, .switchbar, .live { max-width: 1180px; margin-left: auto; margin-right: auto; padding: 0 20px; }
+    header { display: flex; align-items: center; gap: 14px; padding-top: 22px; }
+    h1 { font-size: 21px; margin: 0; flex: 1; }
+    h2 { font-size: 16px; margin: 0 0 10px; }
     h3 { font-size: 13px; color: var(--text-2); font-weight: 600; margin: 18px 0 6px; }
-    button, select, input, textarea { font: inherit; color: inherit; }
-    .btn { border: 1px solid var(--line); border-radius: 6px; padding: 7px 12px; background: var(--panel); cursor: pointer; font-weight: 600; font-size: 14px; }
-    .btn-accent { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+    main { margin-top: 10px; }
+    button, select, input { font: inherit; color: inherit; }
+    .btn { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font-weight: 600; font-size: 14px; background: var(--panel); color: var(--text); cursor: pointer; }
+    .btn-accent { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-    .kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); margin: 16px 0; }
-    .kpi { background: var(--panel); padding: 12px 14px; }
-    .kpi b { display: block; font-size: 24px; font-variant-numeric: tabular-nums; }
-    .kpi span { color: var(--text-2); font-size: 13px; }
-    .layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 16px; align-items: start; }
-    .list { background: var(--panel); border: 1px solid var(--line); }
+    footer { color: var(--text-2); font-size: 13px; padding-top: 20px; padding-bottom: 32px; }
+    .muted { color: var(--text-2); font-size: 13px; }
+
+    /* flowchart */
+    .story { margin-top: 14px; }
+    .story-in { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; display: flex; flex-direction: column; gap: 10px; }
+    .flow-row { display: flex; align-items: center; gap: 12px; }
+    .flow-label { flex: none; width: 52px; font-size: 13px; font-weight: 700; color: var(--red); }
+    .flow-label.fix { color: var(--green); }
+    .flow { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 0; }
+    .flow li { position: relative; font-size: 13px; padding: 5px 10px; border-radius: 999px; background: var(--slate-bg); white-space: nowrap; }
+    .flow li + li { margin-left: 22px; }
+    .flow li + li::before { content: ""; position: absolute; left: -16px; top: 50%; width: 10px; border-top: 1.5px solid var(--text-2); }
+    .flow li + li::after { content: ""; position: absolute; left: -9px; top: calc(50% - 3px); border: 3.5px solid transparent; border-left: 4px solid var(--text-2); }
+    .flow .bad { background: var(--red-bg); color: var(--red); }
+    .flow .new { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+    .flow .good { background: var(--green-bg); color: var(--green); font-weight: 600; }
+    .flow-note { margin: 0; font-size: 13px; color: var(--text-2); }
+    @media (max-width: 600px) { .flow-row { flex-direction: column; align-items: flex-start; gap: 4px; } .flow li { white-space: normal; } }
+
+    /* switches */
+    .switchbar { margin-top: 18px; }
+    .viewswitch { display: inline-flex; align-items: center; gap: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; }
+    .viewswitch .side { font-weight: 700; font-size: 15px; color: var(--text-2); cursor: pointer; user-select: none; }
+    .viewswitch .side.on { color: var(--text); }
+    .switch { position: relative; width: 56px; height: 30px; flex: none; border: 0; border-radius: 999px; background: var(--accent); cursor: pointer; padding: 0; }
+    .switch[aria-checked="true"] { background: var(--slate); box-shadow: inset 0 0 0 1px var(--track-off); }
+    .switch .knob { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+    .switch[aria-checked="true"] .knob { transform: translateX(26px); }
+    .theme { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text-2); }
+    .theme .switch { width: 44px; height: 24px; background: var(--track-off); }
+    .theme .switch .knob { width: 18px; height: 18px; }
+    .theme .switch[aria-checked="true"] { background: var(--accent); box-shadow: none; }
+    .theme .switch[aria-checked="true"] .knob { transform: translateX(20px); }
+    @media (prefers-reduced-motion: no-preference) { .switch, .switch .knob { transition: all .2s; } }
+    .live { margin-top: 14px; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+    .live b { white-space: nowrap; color: var(--green); }
+    .live-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #1fa34a; }
+    @media (prefers-reduced-motion: no-preference) { .live-dot { animation: live 1.6s ease-out infinite; } }
+    @keyframes live { 0% { box-shadow: 0 0 0 0 rgba(31,163,74,.5); } 100% { box-shadow: 0 0 0 8px rgba(31,163,74,0); } }
+
+    /* the two sides */
+    .side-tag { display: inline-block; font-size: 13px; font-weight: 700; border-radius: 999px; padding: 3px 10px; margin-bottom: 8px; }
+    .cust .side-tag { background: var(--accent-bg); color: var(--accent-text); }
+    .team .side-tag { background: var(--line); color: var(--text); }
+    .cust { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+    .cust:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 28px; align-items: start; }
+    .team { background: var(--slate-bg); border-radius: 14px; padding: 16px; }
+    .howto { background: var(--howto-bg); border: 1px solid var(--howto-line); border-radius: 10px; padding: 10px 12px; font-size: 14px; margin: 12px 0; }
+    .howto b { display: block; margin-bottom: 2px; }
+
+    /* segmented control */
+    .seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+    .seg input { position: absolute; opacity: 0; pointer-events: none; }
+    .seg label { padding: 7px 12px; cursor: pointer; font-size: 14px; border-left: 1px solid var(--line); }
+    .seg label:first-of-type { border-left: 0; }
+    .seg input:checked + label { background: var(--accent); color: var(--accent-ink); }
+    .seg input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+    /* the analyst's steps */
+    .clock { list-style: none; margin: 14px 0 0; padding: 0; }
+    .clock li { display: grid; grid-template-columns: 26px 1fr; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; color: var(--text-2); }
+    .clock li b { font-variant-numeric: tabular-nums; }
+    .clock li.past { color: var(--text); }
+    .clock li.now { color: var(--text); background: var(--accent-bg); margin: 0 -8px; padding: 8px; border-radius: 6px; border-top-color: transparent; }
+    .clock li.now b { color: var(--accent-text); }
+    .clock li.bad { color: var(--red); }
+    .next-row { display: flex; gap: 10px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+    @media (prefers-reduced-motion: no-preference) { .pulse { animation: nudge 1.6s ease-in-out infinite; } }
+    @keyframes nudge { 0%, 100% { box-shadow: 0 0 0 0 rgba(5,109,174,.5); } 50% { box-shadow: 0 0 0 6px rgba(5,109,174,0); } }
+
+    /* phone, Citi app style */
+    .phone { border: 8px solid var(--frame); border-radius: 30px; overflow: hidden; background: var(--app-bg); color: var(--app-text);
+      --window: #f6e2c6; --chart: #1a2433; --line: var(--app-line); --text-2: var(--app-text-2); --red: var(--app-red); --blue: var(--app-blue); }
+    .appbar { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: var(--app-card); border-bottom: 1px solid var(--app-line); }
+    .appbar img { height: 26px; width: auto; display: block; }
+    .appbar span { font-weight: 600; font-size: 14px; color: var(--app-navy); }
+    .screen { padding: 14px 12px 16px; display: grid; gap: 12px; min-height: 540px; align-content: start; }
+    .acard { background: var(--app-card); border-radius: 12px; padding: 14px; display: grid; gap: 6px; min-width: 0; }
+    .acard h3 { margin: 0; font-size: 16px; color: var(--app-navy); }
+    .acard p { margin: 0; font-size: 13.5px; color: var(--app-text-2); }
+    .status { border-radius: 12px; padding: 14px; display: grid; gap: 6px; }
+    .status strong { font-size: 15px; }
+    .status p { margin: 0; font-size: 13.5px; }
+    .st-wait { background: var(--app-card); }
+    .st-ok { background: var(--app-green-bg); color: var(--app-green); }
+    .st-risk { background: var(--app-amber-bg); color: var(--app-amber); }
+    .st-bad { background: var(--app-red-bg); color: var(--app-red); }
+    .clist { list-style: none; margin: 0; padding: 0; }
+    .clist li { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 7px 0; border-top: 1px solid var(--app-line); font-size: 13px; }
+    .clist li:first-child { border-top: 0; }
+    .clist small { grid-column: 1 / -1; color: var(--app-text-2); }
+    .tag { font-size: 12px; font-weight: 600; border-radius: 999px; padding: 1px 8px; align-self: start; white-space: nowrap; }
+    .tag.ok { background: var(--app-green-bg); color: var(--app-green); }
+    .tag.no { background: var(--app-bg); color: var(--app-text-2); }
+    .tag.warn { background: var(--app-amber-bg); color: var(--app-amber); }
+    .mtiles { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--app-line); border-radius: 8px; overflow: hidden; }
+    .mtiles div { background: var(--app-card); padding: 8px 10px; }
+    .mtiles b { display: block; font-size: 17px; font-variant-numeric: tabular-nums; color: var(--app-navy); }
+    .mtiles span { font-size: 12px; color: var(--app-text-2); }
+    .phone pre { margin: 0; font: 11.5px/1.45 var(--mono); white-space: pre-wrap; max-height: 260px; overflow: auto; color: var(--app-text); }
+    .abtn { border: 0; border-radius: 8px; padding: 12px; font-weight: 600; font-size: 15px; background: var(--app-blue); color: #fff; cursor: pointer; width: 100%; }
+    .phone :focus-visible { outline: 2px solid var(--app-blue); outline-offset: 2px; }
+    .phone .legend { font-size: 11px; }
+
+    /* team view */
+    .team .panel { background: var(--panel); border: 1px solid var(--panel-line); border-radius: 10px; overflow: hidden; }
+    .team .panel + .panel { margin-top: 16px; }
+    .panel-bar { background: var(--slate); color: #fff; padding: 10px 18px; font-weight: 600; font-size: 14px; display: flex; justify-content: space-between; gap: 10px; }
+    .panel-bar span { font-weight: 400; opacity: .75; }
+    .panel-body { padding: 18px; }
+    .src-note { margin: 0 0 14px; padding: 8px 10px; background: var(--amber-bg); color: var(--amber); border-radius: 6px; font-size: 13px; }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-bottom: 16px; }
+    .stat { padding: 12px 10px 12px 0; min-width: 0; }
+    .stat + .stat { padding-left: 10px; border-left: 1px solid var(--line); }
+    .stat b { display: block; font-size: 24px; font-variant-numeric: tabular-nums; }
+    .stat span { font-size: 12.5px; color: var(--text-2); }
+    .stat.hl b { color: var(--accent-text); }
+    .controls { display: flex; gap: 20px; flex-wrap: wrap; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--line); }
+    .controls label { display: flex; flex-direction: column; font-size: 14px; font-weight: 600; gap: 6px; }
+    .controls select { padding: 6px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); min-width: 180px; }
+    .controls input[type=range] { min-width: 220px; accent-color: var(--accent); }
+    .layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 16px; align-items: start; }
+    .list { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
     .list button { display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--line); background: none; padding: 10px 12px; cursor: pointer; }
     .list button:last-child { border-bottom: 0; }
     .list button[aria-current="true"] { background: var(--soft); box-shadow: inset 3px 0 0 var(--accent); }
     .list .id { font-weight: 700; margin-right: 6px; }
     .list small { display: block; color: var(--text-2); }
-    .detail { background: var(--panel); border: 1px solid var(--line); padding: 16px 18px 20px; min-height: 900px; }
-    .controls { display: flex; gap: 20px; flex-wrap: wrap; padding-bottom: 12px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
-    .controls label { display: flex; flex-direction: column; font-size: 13px; color: var(--text-2); gap: 4px; }
-    .controls select, .controls input[type=range] { min-width: 180px; }
-    .controls output { color: var(--text); font-weight: 600; }
+    .detail { min-width: 0; min-height: 880px; }
     .title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .title-row h2 { margin: 0; }
     .badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 10px; }
     .b-green { color: var(--green); background: var(--green-bg); } .b-blue { color: var(--blue); background: var(--blue-bg); }
     .b-amber { color: var(--amber); background: var(--amber-bg); } .b-red { color: var(--red); background: var(--red-bg); }
-    .b-grey { color: var(--text-2); background: var(--soft); }
     svg { display: block; width: 100%; height: auto; }
-    .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--text-2); margin-top: 4px; }
+    .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--text-2); margin-top: 4px; }
     .legend i { display: inline-block; width: 14px; height: 10px; vertical-align: -1px; margin-right: 4px; }
     dl.facts { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 6px 12px; margin: 0; }
     dl.facts dt { color: var(--text-2); font-size: 13px; } dl.facts dd { margin: 0; }
-    table { border-collapse: collapse; width: 100%; font-size: 13px; }
+    table { border-collapse: collapse; width: 100%; font-size: 13px; margin-top: 10px; }
     th, td { text-align: left; padding: 5px 8px 5px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
     th { color: var(--text-2); font-weight: 600; }
+    .scroll { overflow-x: auto; } .scroll table { min-width: 560px; }
     .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
     .tile { padding: 8px 10px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
     .tile b { display: block; font-size: 19px; font-variant-numeric: tabular-nums; }
     .tile span { font-size: 12px; color: var(--text-2); }
     .tile.zero b { color: var(--text-2); font-weight: 400; }
-    textarea { width: 100%; min-height: 170px; font: 13px/1.5 var(--mono); padding: 10px; border: 1px solid var(--line); border-radius: 4px; resize: vertical; background: var(--page); }
+    .draft { margin: 0; font: 13px/1.5 var(--mono); white-space: pre-wrap; padding: 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--page); }
     .note-actions { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
-    .scroll { overflow-x: auto; } .scroll table { min-width: 560px; }
-    .muted { color: var(--text-2); font-size: 13px; }
-    footer { color: var(--text-2); font-size: 13px; padding: 20px 20px 32px; }
-    dialog { border: 1px solid var(--line); border-radius: 8px; padding: 22px; max-width: 460px; }
+    .verify p { margin: 0 0 8px; font-size: 14px; color: var(--text-2); }
+    .verify ul { margin: 0; padding-left: 18px; font-size: 14px; }
+    .verify li { margin-bottom: 4px; }
+    .verify a { color: var(--accent-text); font-weight: 600; }
+    dialog { background: var(--panel); color: var(--text); border: 0; border-radius: 10px; padding: 24px; width: min(440px, calc(100vw - 32px)); max-width: none; box-shadow: 0 8px 30px rgba(0,0,0,.25); }
     dialog dt { font-weight: 600; margin-top: 10px; } dialog dd { margin: 2px 0 0; color: var(--text-2); }
-    @media (max-width: 760px) {
+
+    @media (max-width: 900px) {
+      .cust:not([hidden]) { grid-template-columns: minmax(0, 1fr); }
+      .phone { max-width: 380px; width: 100%; justify-self: center; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 0; }
+      .stat, .stat + .stat { padding: 10px 8px; border-left: 0; border-top: 1px solid var(--line); }
       .layout { grid-template-columns: minmax(0, 1fr); }
-      .kpis { grid-template-columns: 1fr; }
       .list { display: flex; overflow-x: auto; }
       .list button { min-width: 170px; border-bottom: 0; border-right: 1px solid var(--line); }
       .list button[aria-current="true"] { box-shadow: inset 0 -3px 0 var(--accent); }
-      dl.facts { grid-template-columns: 1fr; } dl.facts dd { margin-bottom: 6px; }
-      .detail { padding: 14px 12px; }
     }
-    @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+    @media (max-width: 600px) {
+      header { flex-wrap: wrap; } header h1 { flex-basis: 100%; } .theme { margin-right: auto; }
+      dl.facts { grid-template-columns: 1fr; } dl.facts dd { margin-bottom: 6px; }
+      .panel-body { padding: 14px 12px; }
+      .controls input[type=range], .controls select { min-width: 0; width: 100%; } .controls label { flex: 1 1 100%; }
+    }
+    @media (max-width: 480px) {
+      .viewswitch { gap: 8px; padding: 8px 12px; }
+      .viewswitch .side { font-size: 14px; }
+      .cust, .team { padding: 12px; }
+    }
   </style>
+  <script>
+    window.track = () => {};   // no analytics key in this build; calls stay in place for the live site
+    // Theme before first paint, so the page does not flash: dark unless the visitor chose light.
+    document.documentElement.dataset.theme = localStorage.getItem("theme") === "light" ? "light" : "dark";
+  </script>
 </head>
 <body>
   <header>
-    <h1>Control breach root cause</h1>
+    <h1>Root cause for a fraud-control breach in minutes, not 28 hours</h1>
+    <span class="theme">Dark theme <button class="switch" id="themetoggle" role="switch" aria-checked="true" aria-label="Dark theme"><span class="knob"></span></button></span>
+    <button class="btn btn-accent" id="g-start">Guide me</button>
     <button class="btn" id="about">About</button>
   </header>
-  <main>
-    <section class="kpis" aria-label="Summary">
-      <div class="kpi"><b id="k-manual"></b><span>median hours, detection to documented cause, manual</span></div>
-      <div class="kpi"><b id="k-pipe"></b><span>with this pipeline (run + 2 h analyst review)</span></div>
-      <div class="kpi"><b id="k-causes"></b><span>causes that match the filed RCA, at current settings</span></div>
-    </section>
-    <div class="layout">
-      <nav class="list" id="list" aria-label="Incidents"></nav>
-      <section class="detail" id="detail" aria-live="polite">
-        <div class="controls">
-          <label for="sens">Detector flags the most unusual
-            <select id="sens">
-              <option value="5">5% of hours</option><option value="8">8% of hours</option><option value="10">10% of hours</option>
-              <option value="15">15% of hours</option><option value="20">20% of hours</option>
-            </select>
-          </label>
-          <label for="look">Look for changes up to <output id="look-out" for="look"></output> before the first flag
-            <input type="range" id="look" min="6" max="96" step="6">
-          </label>
-        </div>
-        <div id="body"></div>
-      </section>
+
+  <section class="story" aria-label="The problem and the fix">
+    <div class="story-in">
+      <div class="flow-row">
+        <span class="flow-label">Today</span>
+        <ol class="flow">
+          <li>Control alerts</li><li>Pull transactions, job logs, change log</li><li class="bad">Blame the latest change: wrong in 3 of 6</li><li class="bad">Cause documented after 27.8 h (median)</li>
+        </ol>
+      </div>
+      <div class="flow-row">
+        <span class="flow-label fix">Fix</span>
+        <ol class="flow">
+          <li>Control alerts</li><li>Breach window found</li><li class="new">Every logged change tested against the broken metric</li><li>RCA note drafted</li><li class="good">Right cause in 6 of 6, about 2 h</li>
+        </ol>
+      </div>
+      <p class="flow-note">Synthetic incident log with 6 planted breaches. The 2 h is the run time plus an assumed 2 h analyst review.</p>
     </div>
+  </section>
+
+  <div class="switchbar">
+    <div class="viewswitch">
+      <span class="side side-c on" data-view="cust">Analyst view</span>
+      <button class="switch" id="viewtoggle" role="switch" aria-checked="false" aria-label="Show the Citi risk team view"><span class="knob"></span></button>
+      <span class="side side-t" data-view="team">Citi risk team view</span>
+    </div>
+  </div>
+  <p class="live"><span class="live-dot" aria-hidden="true"></span><b>Live prototype</b> <span id="live-hint">Work the INC-01 alert in the phone, one tap at a time.</span></p>
+
+  <main>
+    <section class="cust" id="cust" aria-labelledby="cust-title">
+      <div>
+        <span class="side-tag">Analyst view</span>
+        <h2 id="cust-title">A fraud-control alert lands on your desk</h2>
+        <div class="seg" role="radiogroup" aria-label="How the analyst works">
+          <input type="radio" name="mode" id="m-today" value="today"><label for="m-today">Today: by hand</label>
+          <input type="radio" name="mode" id="m-new" value="new" checked><label for="m-new">With the RCA check</label>
+        </div>
+        <div class="howto" id="howto" aria-live="polite"></div>
+        <ol class="clock" id="clock"></ol>
+        <div class="next-row"><button class="btn" id="restart">Start over</button></div>
+      </div>
+      <div class="phone">
+        <div class="appbar"><img src="logo.png" alt="Citi" width="40" height="26"><span>Control alerts</span></div>
+        <div class="screen" id="screen" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="team" id="team" aria-labelledby="team-title" hidden>
+      <span class="side-tag">Citi risk team view</span>
+      <div class="panel">
+        <div class="panel-bar">Root cause by incident <span>internal</span></div>
+        <div class="panel-body">
+          <h2 id="team-title">Six control breaches, each traced to its cause</h2>
+          <p class="src-note" id="src-note">Synthetic, not Citi data.</p>
+          <div class="stats" id="stats"></div>
+          <div class="controls">
+            <label for="sens">Detector flags the most unusual
+              <select id="sens">
+                <option value="5">5% of hours</option><option value="8">8% of hours</option><option value="10">10% of hours</option>
+                <option value="15">15% of hours</option><option value="20">20% of hours</option>
+              </select>
+            </label>
+            <label for="look"><span>Look for changes up to <output id="look-out" for="look"></output> before the first flag</span>
+              <input type="range" id="look" min="6" max="96" step="6">
+            </label>
+          </div>
+          <div class="layout">
+            <nav class="list" id="list" aria-label="Incidents"></nav>
+            <div class="detail" id="body" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-bar">Check the numbers <span>source</span></div>
+        <div class="panel-body verify">
+          <p>Postgres queries behind each number, and the synthetic CSVs they read.</p>
+          <ul>
+            <li><a href="https://github.com/Aditya2705gupta/citi-bank-speed-up-fraud-control-breach-root-cause/blob/main/sql/queries.sql#L5-L26" target="_blank" rel="noopener">Hourly control timeline SQL</a></li>
+            <li><a href="https://github.com/Aditya2705gupta/citi-bank-speed-up-fraud-control-breach-root-cause/blob/main/sql/queries.sql#L65-L77" target="_blank" rel="noopener">Candidate changes SQL</a></li>
+            <li><a href="https://github.com/Aditya2705gupta/citi-bank-speed-up-fraud-control-breach-root-cause/blob/main/sql/queries.sql#L79-L91" target="_blank" rel="noopener">Cost of manual RCA SQL</a></li>
+            <li><a href="https://github.com/Aditya2705gupta/citi-bank-speed-up-fraud-control-breach-root-cause/blob/main/sql/queries.sql#L93-L100" target="_blank" rel="noopener">RCA cycle time SQL</a> (the 27.8 h median)</li>
+            <li><a href="https://github.com/Aditya2705gupta/citi-bank-speed-up-fraud-control-breach-root-cause/blob/main/data/incidents.csv" target="_blank" rel="noopener">incidents.csv</a>, <a href="https://github.com/Aditya2705gupta/citi-bank-speed-up-fraud-control-breach-root-cause/blob/main/data/changes.csv" target="_blank" rel="noopener">changes.csv</a>, <a href="https://github.com/Aditya2705gupta/citi-bank-speed-up-fraud-control-breach-root-cause/blob/main/data/transactions.csv" target="_blank" rel="noopener">transactions.csv</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
   </main>
-  <footer>Independent prototype by Aditya Gupta. Not affiliated with or endorsed by Citi Bank. All data is synthetic.</footer>
+  <footer>Independent prototype by Aditya Gupta. Not affiliated with Citi Bank. The logo and colours belong to Citi and are used only to illustrate the idea; the screens are mock-ups. Synthetic data.</footer>
 
   <dialog id="intro" aria-labelledby="intro-title">
-    <h2 id="intro-title" style="margin:0 0 4px">Control breach root cause</h2>
+    <h2 id="intro-title" style="margin:0 0 4px;font-size:18px">Root cause for a fraud-control breach in minutes</h2>
     <dl id="intro-body"></dl>
-    <form method="dialog" style="margin-top:16px"><button class="btn btn-accent">Open the incidents</button></form>
+    <form method="dialog" style="margin-top:16px"><button class="btn btn-accent">Try it</button></form>
   </dialog>
 
   <script src="data.js"></script>
   <script>
+    // Intro dialog from project.json (copied next to this page by check.sh); shown once per browser.
+    const intro = document.getElementById("intro");
+    fetch("project.json").then((r) => r.json()).then(({ intro: i }) => {
+      const items = [["The problem", i.problem], ["Evidence", i.evidence], ["What this does", i.solution], ["Try first", i.tryFirst]];
+      document.getElementById("intro-body").innerHTML = items.map(([k]) => `<dt>${k}</dt><dd></dd>`).join("");
+      document.querySelectorAll("#intro-body dd").forEach((dd, n) => (dd.textContent = items[n][1]));
+      if (!navigator.webdriver && !localStorage.getItem("introSeen")) { intro.showModal(); localStorage.setItem("introSeen", "1"); }
+    }).catch(() => {});
+    document.getElementById("about").onclick = () => intro.showModal();
+    const $ = (id) => document.getElementById(id);
+
     const D = window.DATA, H = 3600e3;
     const t0 = Date.parse(D.hours.payments[0][0] + "Z");
-    const idx = (ts) => (Date.parse(ts + "Z") - t0) / H;        // hours since the first data hour
+    const idx = (ts) => (Date.parse(ts.replace(" ", "T") + "Z") - t0) / H;   // hours since the first data hour
     const fmtHour = (i) => new Date(t0 + i * H).toISOString().slice(5, 16).replace("T", " ");
     const fmtTs = (ts) => ts.slice(5, 16).replace("T", " ");
     const inr = (v) => v >= 1e7 ? `₹${(v / 1e7).toFixed(2)} cr` : v >= 1e5 ? `₹${(v / 1e5).toFixed(1)} lakh` : `₹${Math.round(v).toLocaleString("en-IN")}`;
@@ -198,18 +424,23 @@ ${cause ? `Cause: change ${cause.change_id} (${cause.description}) at ${fmtTs(ca
 Blast radius: ${b.records_screened} records screened, ${b.missed_alerts} alerts not raised, ${b.missed_fraud} confirmed fraud not alerted (INR ${Math.round(b.missed_fraud_inr).toLocaleString("en-IN")}), ${b.missing_records} records never loaded, ${b.duplicate_records} duplicates, ${b.late_alerts} alerts past SLA.
 Corrective action: ${inc.corrective_action}. Owner: ${inc.owner_team}. Status: ${inc.remediation_status}.`;
     }
+    // Manual baseline per incident: detection to the documented cause in the incident log.
+    const manualH = (inc) => Math.round(idx(inc.rca_documented_at) - idx(inc.detected_at));
+    // "Blame the latest change": the last change on the feed before detection, within 48 h.
+    const latestChange = (inc) => D.changes.filter((c) => c.feed === inc.feed && idx(c.ts) <= idx(inc.detected_at) && idx(c.ts) >= idx(inc.detected_at) - 48)
+      .sort((a, b) => idx(b.ts) - idx(a.ts))[0];
 
-    // Timeline chart of the metric that broke.
-    function chart(inc, x) {
+    // Timeline chart of the metric that broke. W sets the drawing width (narrower in the phone).
+    function chart(inc, x, W = 760) {
       const r = rows[inc.feed], det = idx(inc.detected_at);
       const lo = Math.max(0, x.s - 48), hi = Math.min(r.length - 1, x.e + 24);
       const metric = D.signatures[x.sig].metric, scale = metric === "lag_min" ? 1 : 100;
       const ys = r.slice(lo, hi + 1).map((p) => p[metric] * scale), yMax = Math.max(...ys) * 1.1 || 1;
-      const W = 760, Hh = 220, L = 44, R = 10, T = 12, B = 28;
+      const Hh = W < 500 ? 190 : 220, L = 44, R = 10, T = 12, B = 28;
       const X = (i) => L + (i - lo) / (hi - lo) * (W - L - R), Y = (v) => T + (1 - v / yMax) * (Hh - T - B);
       const pts = ys.map((v, k) => `${X(lo + k).toFixed(1)},${Y(v).toFixed(1)}`).join(" ");
       const changes = D.changes.filter((c) => c.feed === inc.feed && idx(c.ts) >= lo && idx(c.ts) <= hi);
-      const days = []; for (let i = Math.ceil(lo / 24) * 24; i <= hi; i += 24) days.push(i);
+      const days = []; for (let i = Math.ceil(lo / 24) * 24; i <= hi; i += W < 500 ? 48 : 24) days.push(i);
       const unit = metric === "lag_min" ? "min" : "%";
       return `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${esc(D.signatures[x.sig].label)}, ${fmtHour(lo)} to ${fmtHour(hi)}">
         <rect x="${X(x.s)}" y="${T}" width="${Math.max(2, X(x.e) - X(x.s))}" height="${Hh - T - B}" fill="var(--window)"/>
@@ -220,32 +451,104 @@ Corrective action: ${inc.corrective_action}. Owner: ${inc.owner_team}. Status: $
         <polyline points="${pts}" fill="none" stroke="var(--chart)" stroke-width="1.6"/>
         ${changes.map((c, k) => { const isCause = x.cause && c.change_id === x.cause.change_id;
           return `<line x1="${X(idx(c.ts))}" x2="${X(idx(c.ts))}" y1="${T}" y2="${Hh - B}" stroke="${isCause ? "var(--red)" : "var(--text-2)"}" stroke-width="${isCause ? 2 : 1}" stroke-dasharray="${isCause ? "" : "2 3"}"/>
-            <text x="${X(idx(c.ts)) + 3}" y="${T + 12 + (k % 3) * 14}" font-size="11" fill="${isCause ? "var(--red)" : "var(--text-2)"}">${esc(c.change_id)}</text>`; }).join("")}
+            ${W < 500 && !isCause ? "" : `<text x="${X(idx(c.ts)) + 3}" y="${T + 12 + (k % 3) * 14}" font-size="11" fill="${isCause ? "var(--red)" : "var(--text-2)"}">${esc(c.change_id)}</text>`}`; }).join("")}
         <line x1="${X(det)}" x2="${X(det)}" y1="${T}" y2="${Hh - B}" stroke="var(--blue)" stroke-width="1.5" stroke-dasharray="6 3"/>
         <text x="${X(det) + 3}" y="${T + 58}" font-size="11" fill="var(--blue)">detected</text>
       </svg>
       <div class="legend"><span><i style="background:var(--window)"></i>breach window</span><span><i style="background:var(--red)"></i>cause</span>
-        <span><i style="background:var(--text-2)"></i>other logged change</span><span><i style="background:var(--blue)"></i>detected</span></div>`;
+        <span><i style="background:var(--text-2)"></i>other change</span><span><i style="background:var(--blue)"></i>detected</span></div>`;
     }
 
+    // ---- Analyst view: one alert (INC-01), worked step by step. Numbers come from the pipeline at default settings. ----
+    const INC = D.incidents[0], X1 = investigate(INC, D.defaults.flagPct, D.defaults.lookbackH), LATEST = latestChange(INC);
+    const STEPS = {
+      new: [["Run root-cause check", "Alert arrives"], ["Test logged changes", "Breach window found"], ["Size the blast radius", "Changes tested, cause found"],
+        ["Draft RCA note", "Blast radius counted"], ["Send RCA for review", "RCA note drafted"], [null, "Sent for review, about 2 h after the alert"]],
+      today: [["Pull the change log", "Alert arrives"], ["Blame the latest change", "Change log pulled by hand"], ["Keep digging", "Latest change blamed"], [null, `Cause documented ${manualH(INC)} h after the alert`]],
+    };
+    let mode = "new", t = 0;
+    const ticket = () => `<div class="acard"><h3>${INC.incident_id} ${esc(INC.control)}</h3><p>${esc(INC.feed)} feed, detected ${fmtTs(INC.detected_at)}</p></div>`;
+    function phoneNew() {
+      const x = X1, c = x.cause;
+      if (t === 0) return ticket() + `<div class="status st-risk"><strong>Alert rate dropped on the payments feed</strong><p>Fewer transactions are being flagged than usual. Find out when it started and why.</p></div>`;
+      if (t === 1) return ticket() + `<div class="acard"><strong>Breach started ${fmtHour(x.s)}</strong><p>${Math.round(idx(INC.detected_at) - x.s)} h before anyone was alerted.</p>${chart(INC, x, 340)}</div>`;
+      if (t === 2) return ticket() + `<div class="acard"><strong>${x.cands.length} logged changes tested</strong><ul class="clist">${x.cands.map((k) =>
+        `<li><span><b>${esc(k.change_id)}</b> ${esc(k.description)}</span><span class="tag ${c && k.change_id === c.change_id ? "ok" : "no"}">${c && k.change_id === c.change_id ? "Cause" : "Ruled out"}</span><small>${esc(k.change_type)}, ${fmtTs(k.ts)}${k.change_id === LATEST.change_id ? ", latest before the alert" : ""}</small></li>`).join("")}</ul></div>`;
+      if (t === 3) return ticket() + `<div class="acard"><strong>What slipped through (${x.b.hours} h)</strong><div class="mtiles">
+        <div><b>${x.b.missed_alerts}</b><span>alerts not raised</span></div><div><b>${x.b.missed_fraud}</b><span>confirmed fraud not alerted</span></div>
+        <div><b>${inr(x.b.missed_fraud_inr)}</b><span>fraud value not alerted</span></div><div><b>${x.b.records_screened.toLocaleString("en-IN")}</b><span>records screened</span></div></div></div>`;
+      if (t === 4) return ticket() + `<div class="acard"><strong>RCA draft for audit</strong><pre>${esc(note(INC, x))}</pre></div>`;
+      return ticket() + `<div class="status st-ok"><strong>RCA sent to risk and control for review</strong><p>Cause ${esc(c.change_id)}, ${esc(c.description)}. About ${D.metrics.pipeline_rca_h.toFixed(1)} h from alert to documented cause with review. By hand, this incident took ${manualH(INC)} h.</p></div>`;
+    }
+    function phoneToday() {
+      const near = D.changes.filter((c) => c.feed === INC.feed && idx(c.ts) <= idx(INC.detected_at) && idx(c.ts) >= idx(INC.detected_at) - 48).sort((a, b) => idx(b.ts) - idx(a.ts));
+      if (t === 0) return ticket() + `<div class="status st-risk"><strong>Alert rate dropped on the payments feed</strong><p>Fewer transactions are being flagged than usual. Find out when it started and why.</p></div>`;
+      if (t === 1) return ticket() + `<div class="acard"><strong>Change log, 48 h before the alert</strong><ul class="clist">${near.map((k, n) =>
+        `<li><span><b>${esc(k.change_id)}</b> ${esc(k.description)}</span>${n === 0 ? '<span class="tag warn">Latest</span>' : "<span></span>"}<small>${esc(k.change_type)}, ${fmtTs(k.ts)}</small></li>`).join("")}</ul></div>`;
+      if (t === 2) return ticket() + `<div class="status st-bad"><strong>Suspect: ${esc(LATEST.change_id)}, ${esc(LATEST.description)}</strong><p>A ${esc(LATEST.change_type)} change can't move the fraud rule's alert rate. The breach keeps running while the hunt goes on.</p></div>`;
+      return ticket() + `<div class="status st-bad"><strong>Cause documented ${manualH(INC)} h after the alert</strong><p>It was ${esc(INC.documented_cause_change_id)}, logged before ${esc(LATEST.change_id)}. Blaming the latest change was wrong here.</p></div>`;
+    }
+    function render() {
+      const list = STEPS[mode], end = t === list.length - 1;
+      $("screen").innerHTML = (mode === "new" ? phoneNew() : phoneToday()) + (end ? "" : `<button class="abtn pulse" id="act">${list[t][0]}</button>`);
+      $("clock").innerHTML = list.map(([, label], i) => `<li class="${i < t ? "past" : i === t ? "now" : ""}${mode === "today" && end && i === t ? " bad" : ""}"><b>${i + 1}</b><span>${i <= t ? label : ""}</span></li>`).join("");
+      const tip = end && mode === "today" ? "That is today: the obvious suspect was wrong and the cause took a day and a half. Switch to \"With the RCA check\" above, or open the Citi risk team view."
+        : end ? "The cause is found and the note is written before the breach runs another day. Try \"Today: by hand\" above to compare."
+        : `Tap "${list[t][0]}" in the phone.`;
+      $("howto").innerHTML = "<b>How to try it</b>";
+      $("howto").append(tip);
+      if ($("act")) $("act").onclick = () => { t++; track("step_done", { step: `analyst_${t}`, mode }); render(); };
+    }
+    $("restart").onclick = () => { t = 0; render(); };
+    document.querySelectorAll("input[name=mode]").forEach((r) => (r.onchange = () => { mode = r.value; t = 0; track("step_done", { step: `mode_${mode}` }); render(); }));
+    render();
+
+    // ---- One switch between the analyst view (default) and the Citi risk team view. ----
+    function showView(which) {
+      const team = which === "team";
+      $("cust").hidden = team; $("team").hidden = !team;
+      $("viewtoggle").setAttribute("aria-checked", team);
+      document.querySelector(".side-c").classList.toggle("on", !team);
+      document.querySelector(".side-t").classList.toggle("on", team);
+      $("live-hint").textContent = team ? "Change the detector or the look-back: every incident is recomputed from the synthetic data." : "Work the INC-01 alert in the phone, one tap at a time.";
+      track("feature_used", { feature: "switch_view", view: which });
+    }
+    $("viewtoggle").onclick = () => showView($("team").hidden ? "team" : "cust");
+    document.querySelectorAll(".viewswitch .side").forEach((e) => (e.onclick = () => showView(e.dataset.view)));
+    if (location.hash === "#team") showView("team");   // direct link to the team view
+
+    // ---- Dark theme by default, remembered per browser. ----
+    function setTheme(dark) {
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+      $("themetoggle").setAttribute("aria-checked", dark);
+      localStorage.setItem("theme", dark ? "dark" : "light");
+    }
+    $("themetoggle").onclick = () => setTheme(document.documentElement.dataset.theme !== "dark");
+    setTheme(document.documentElement.dataset.theme === "dark");
+
+    // ---- Team view: every incident at the chosen settings. ----
     const STATUS = { Closed: "b-green", "In progress": "b-blue", Open: "b-amber" };
     const state = { inc: 0, flagPct: D.defaults.flagPct, lookback: D.defaults.lookbackH };
+    const nearestRight = D.incidents.filter((inc) => (latestChange(inc)?.change_id || "") === (inc.documented_cause_change_id || "")).length;
+    const nHours = Object.values(D.hours).reduce((a, l) => a + l.length, 0);
+    $("src-note").textContent = `Synthetic, not Citi data: ${D.incidents.length} planted breaches over ${nHours / 24 / Object.keys(D.hours).length} days on ${Object.keys(D.hours).length} feeds (${nHours.toLocaleString("en-IN")} feed-hours, ${D.changes.length} logged changes). Volumes, fraud rates and manual RCA hours are my assumptions.`;
 
-    function render() {
-      document.getElementById("look-out").textContent = `${state.lookback} h`;
+    function renderTeam() {
+      $("look-out").textContent = `${state.lookback} h`;
       const all = D.incidents.map((inc) => investigate(inc, state.flagPct, state.lookback));
-      const match = all.filter((x, n) => x.found && ((x.cause && x.cause.change_id) || "") === D.incidents[n].documented_cause_change_id).length;
-      document.getElementById("k-manual").textContent = `${D.metrics.manual_rca_h_median} h`;
-      document.getElementById("k-pipe").textContent = `${D.metrics.pipeline_rca_h.toFixed(1)} h`;
-      document.getElementById("k-causes").textContent = `${match} of ${D.incidents.length}`;
+      const match = all.filter((x, n) => x.found && ((x.cause && x.cause.change_id) || "") === (D.incidents[n].documented_cause_change_id || "")).length;
+      const stats = [[`${D.metrics.manual_rca_h_median} h`, "median detection to documented cause, by hand"],
+        [`${D.metrics.pipeline_rca_h.toFixed(1)} h`, "with the RCA check (run plus an assumed 2 h review)", true],
+        [`${match} of ${D.incidents.length}`, "causes that match the filed RCA, at these settings", true],
+        [`${nearestRight} of ${D.incidents.length}`, "right when blaming the latest change"]];
+      $("stats").innerHTML = stats.map((s) => `<div class="stat${s[2] ? " hl" : ""}"><b>${s[0]}</b><span>${s[1]}</span></div>`).join("");
 
-      document.getElementById("list").innerHTML = D.incidents.map((inc, n) => `<button aria-current="${n === state.inc}" data-n="${n}">
+      $("list").innerHTML = D.incidents.map((inc, n) => `<button aria-current="${n === state.inc}" data-n="${n}">
         <span class="id">${inc.incident_id}</span><span class="badge ${STATUS[inc.remediation_status]}">${inc.remediation_status}</span>
         <small>${esc(inc.control)}, ${inc.feed}</small><small>Detected ${fmtTs(inc.detected_at)}</small></button>`).join("");
 
-      const inc = D.incidents[state.inc], x = all[state.inc], body = document.getElementById("body");
-      const head = `<div class="title-row"><h2>${inc.incident_id} ${esc(inc.control)}, ${inc.feed} feed</h2>
-        <span class="badge ${STATUS[inc.remediation_status]}">${inc.remediation_status}</span></div>`;
+      const inc = D.incidents[state.inc], x = all[state.inc], body = $("body");
+      const head = `<div class="title-row"><h2>${inc.incident_id} ${esc(inc.control)}, ${inc.feed} feed</h2></div>`;
       if (!x.found) {
         body.innerHTML = `${head}<p class="muted">The detector flagged no hours within 6 h of the detection time at this setting. Raise "Detector flags the most unusual" to widen it.</p>`;
         return;
@@ -272,30 +575,40 @@ Corrective action: ${inc.corrective_action}. Owner: ${inc.owner_team}. Status: $
         <div class="tiles">${BLAST.map(([k, label]) => { const val = x.b[k]; const shown = k === "missed_fraud_inr" ? (val ? inr(val) : "0") : val.toLocaleString("en-IN");
           return `<div class="tile ${val ? "" : "zero"}"><b>${shown}</b><span>${label}${k === "missed_fraud_inr" && val ? ` (${x.b.missed_fraud} cases)` : ""}</span></div>`; }).join("")}</div>
         <h3>Corrective action</h3>
-        <p style="margin:0">${esc(inc.corrective_action)}. Owner: ${esc(inc.owner_team)}.</p>
-        <h3><label for="draft">RCA draft for audit</label></h3>
-        <textarea id="draft">${esc(note(inc, x))}</textarea>
-        <div class="note-actions"><button class="btn btn-accent" id="copy">Copy RCA draft</button><span class="muted" id="copied" role="status"></span></div>`;
-      document.getElementById("copy").onclick = () => navigator.clipboard.writeText(document.getElementById("draft").value)
-        .then(() => (document.getElementById("copied").textContent = "Copied"), () => (document.getElementById("copied").textContent = "Copy failed. Select the text and copy it."));
+        <p style="margin:0">${esc(inc.corrective_action)}. Owner: ${esc(inc.owner_team)}. <span class="badge ${STATUS[inc.remediation_status]}">${inc.remediation_status}</span></p>
+        <h3>RCA draft for audit</h3>
+        <pre class="draft" id="draft">${esc(note(inc, x))}</pre>
+        <div class="note-actions"><button class="btn" id="copy">Copy RCA draft</button><span class="muted" id="copied" role="status"></span></div>`;
+      $("copy").onclick = () => navigator.clipboard.writeText($("draft").textContent)
+        .then(() => ($("copied").textContent = "Copied"), () => ($("copied").textContent = "Copy failed. Select the text and copy it."));
     }
-
-    document.getElementById("list").addEventListener("click", (ev) => { const b = ev.target.closest("button"); if (b) { state.inc = +b.dataset.n; render(); document.querySelector(`[data-n="${state.inc}"]`).focus(); } });
-    const sens = document.getElementById("sens"), look = document.getElementById("look");
+    $("list").addEventListener("click", (ev) => { const b = ev.target.closest("button"); if (b) { state.inc = +b.dataset.n; renderTeam(); document.querySelector(`[data-n="${state.inc}"]`).focus(); track("feature_used", { feature: "open_incident" }); } });
+    const sens = $("sens"), look = $("look");
     sens.value = state.flagPct; look.value = state.lookback;
-    sens.onchange = () => { state.flagPct = +sens.value; render(); };
-    look.oninput = () => { state.lookback = +look.value; render(); };
-    render();
-
-    // Intro dialog from project.json (copied next to this page by check.sh); shown once per browser.
-    const intro = document.getElementById("intro");
-    fetch("project.json").then((r) => r.json()).then(({ intro: i }) => {
-      const items = [["The problem", i.problem], ["Evidence", i.evidence], ["What this does", i.solution], ["Try first", i.tryFirst]];
-      document.getElementById("intro-body").innerHTML = items.map(([k]) => `<dt>${k}</dt><dd></dd>`).join("");
-      document.querySelectorAll("#intro-body dd").forEach((dd, n) => (dd.textContent = items[n][1]));
-      if (!localStorage.getItem("introSeen")) { intro.showModal(); localStorage.setItem("introSeen", "1"); }
-    }).catch(() => {});
-    document.getElementById("about").onclick = () => intro.showModal();
+    sens.onchange = () => { state.flagPct = +sens.value; renderTeam(); track("feature_used", { feature: "detector" }); };
+    look.oninput = () => { state.lookback = +look.value; renderTeam(); };
+    renderTeam();
+  </script>
+  <script src="guide.js"></script>
+  <script>
+    // ---- Guide: one step at a time, it rings the next thing to tap and moves on when the visitor does it. ----
+    const G = [
+      { el: "#act", text: "Tap \"Run root-cause check\" in the phone", why: "You are the analyst. The payments fraud rule's alert rate has dropped.", done: () => mode === "new" && t >= 1 },
+      { el: "#act", text: "Tap \"Test logged changes\"", why: "The breach started almost a day before the alert. The shaded band is the breach window.", done: () => mode === "new" && t >= 2 },
+      { el: "#act", text: "Tap \"Size the blast radius\"", why: "The latest change is ruled out; the rule change before it moved the alert rate.", done: () => mode === "new" && t >= 3 },
+      { el: "#act", text: "Tap \"Draft RCA note\"", why: "What the broken control let through, counted for the audit note.", done: () => mode === "new" && t >= 4 },
+      { el: "#act", text: "Tap \"Send RCA for review\"", why: "The note is filled only with computed facts. The analyst checks it and sends it.", done: () => mode === "new" && t >= 5 },
+      { el: "label[for=m-today]", text: "Now tap \"Today: by hand\" to compare", why: "The same alert, worked the way it is today.", done: () => mode === "today" },
+      { el: "#act", text: "Tap the phone's button until the cause is documented", why: "Watch which change gets blamed first.", done: () => mode === "today" && t >= 3, count: () => `${mode === "today" ? t : 0} of 3 taps` },
+      { el: "#viewtoggle", text: "Flip this switch to the Citi risk team view", why: "All six incidents and the settings behind them.", done: () => !$("team").hidden },
+      { el: "#look", text: "Drag \"Look for changes up to\"", why: "A shorter look-back misses causes; watch the match count change.", done: () => state.lookback !== D.defaults.lookbackH },
+      { el: ".verify", text: "Every number links to its SQL and CSV here", why: "That's the whole prototype. Tap \"Guide me\" any time to go again.", finish: true },
+    ];
+    Guide.init({
+      reset: () => { showView("cust"); $("m-new").checked = true; mode = "new"; t = 0; render();
+        state.lookback = D.defaults.lookbackH; look.value = state.lookback; renderTeam(); },
+      steps: G,
+    });
   </script>
 </body>
 </html>

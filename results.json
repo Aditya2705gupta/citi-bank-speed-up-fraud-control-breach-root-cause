@@ -13,7 +13,7 @@
     52.2
   ],
   "pipeline_rca_h": 2.0,
-  "pipeline_seconds_max": 0.007,
+  "pipeline_seconds_max": 0.01,
   "detection_lag_h_median": 3.8,
   "model": {
     "precision": 0.538,

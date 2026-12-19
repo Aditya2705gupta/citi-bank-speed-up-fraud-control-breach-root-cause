@@ -8,6 +8,6 @@
     "problem": "When a fraud control breaks, an analyst spends about a day pulling transactions, job logs and change records to find out why.",
     "evidence": "Citi's Mumbai Business Analytics posting lists root-cause analysis for control breaches, report failures and production incidents, using PySpark, SQL, Autosys and Tableau.",
     "solution": "For each incident it finds the breach window, tests every logged change against the metric that broke, sizes the blast radius and drafts the RCA note. All data is synthetic.",
-    "tryFirst": "Open INC-01: the nearest change is a scheduler edit, but the pipeline ties the breach to the rule change before it. Then set the look-back to 6 h and watch causes drop."
+    "tryFirst": "Tap \"Run root-cause check\" in the phone and step through INC-01: the latest change is a scheduler edit, but the check ties the breach to the rule change before it. Then open the Citi risk team view and set the look-back to 6 h."
   }
 }
