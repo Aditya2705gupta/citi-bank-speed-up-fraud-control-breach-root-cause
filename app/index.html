@@ -221,7 +221,19 @@
     }
   </style>
   <script>
-    window.track = () => {};   // no analytics key in this build; calls stay in place for the live site
+    const live = location.hostname.endsWith(".vercel.app");
+    window.track = () => {};
+    if (live && "phc_tyJh4sL4Merm9C9ewi76XCGo4HarQcCXthbJfKyQY4tc".startsWith("phc_")) {
+      const s = document.createElement("script");
+      s.src = "https://us.i.posthog.com/static/array.js";
+      s.async = true;
+      s.onload = () => {
+        window.posthog.init("phc_tyJh4sL4Merm9C9ewi76XCGo4HarQcCXthbJfKyQY4tc", { api_host: "https://us.i.posthog.com", person_profiles: "identified_only", autocapture: false });
+        window.track = (event, props = {}) => window.posthog.capture(event, { project: document.title, ...props });
+        window.track("screen_viewed");
+      };
+      document.head.append(s);
+    }
     // Theme before first paint, so the page does not flash: dark unless the visitor chose light.
     document.documentElement.dataset.theme = localStorage.getItem("theme") === "light" ? "light" : "dark";
   </script>
