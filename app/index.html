@@ -316,6 +316,43 @@
     dialog { border-radius: 16px; box-shadow: var(--m-shadow-high); }
     @media (max-width: 1000px) { .stage-in { grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 40px 16px; } .headline { font-size: 30px; line-height: 38px; } }
     @media (max-width: 600px) { body > header .sub { display: none; } .stage .stat b { font-size: 34px; line-height: 42px; } .flow li, .flow li + li { min-width: 72px; } }
+  
+    /* Device layer (design master): the RedBus phone. Phone first at 360x720, the screen scrolls inside it,
+       a status bar and the app's own tab bar. The controls sit beside it. */
+    .cust:not([hidden]) { display: grid; grid-template-columns: 376px minmax(0, 520px); gap: 56px; align-items: start; justify-content: start; }
+    .cust > .phone { order: -1; }
+    .phone { position: relative; width: 360px; max-width: none; height: 720px; min-height: 0; margin: 0; justify-self: start;
+      border: 8px solid #0d0d0f; border-radius: 36px; overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--m-shadow-device, var(--shadow-device)); }
+    .phone > * { flex-shrink: 0; }
+    .phone > .screen, .phone > #screen, .phone > .chat { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+    .ph-status { display: flex; justify-content: space-between; padding: 8px 20px 4px; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; background: var(--ph-sb); color: var(--ph-sf); }
+    .ph-nav { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: #fff; border-top: 1px solid rgba(0, 0, 0, .08); padding: 8px 0 10px; font-size: 11px; color: #6b6b72; text-align: center; }
+    .ph-nav .on { color: var(--ph-on); font-weight: 700; }
+    @media (max-width: 960px) { .cust:not([hidden]) { grid-template-columns: minmax(0, 1fr); gap: 24px; } .cust > .phone { margin: 0 auto; justify-self: center; } }
+    @media (max-width: 600px) { .phone { width: 100%; max-width: 360px; height: 680px; } }
+  
+    /* Phone fill (design master): app content under the live screen, the way the RedBus phone is full */
+    .phone > .ph-scroll { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+    .ph-scroll > .screen, .ph-scroll > #screen { flex: none; overflow: visible; min-height: 0; }
+    .ph-more { padding: 0 12px 16px; display: grid; gap: 10px; color: #1d1d1f; }
+    .ph-card { background: #fff; border-radius: 12px; padding: 12px 14px; font-size: 13px; line-height: 18px; display: grid; gap: 8px; }
+    .ph-card h4 { margin: 0; font-size: 14px; line-height: 20px; font-weight: 700; }
+    .ph-li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+    .ph-li + .ph-li { border-top: 1px solid rgba(0, 0, 0, .06); padding-top: 8px; }
+    .ph-li span:last-child { color: #6b6b72; font-size: 12px; text-align: right; }
+    .ph-tick { display: grid; grid-template-columns: 18px 1fr; gap: 8px; align-items: start; }
+    .ph-tick::before { content: ""; width: 16px; height: 16px; margin-top: 1px; border-radius: 50%; background: var(--ph-on) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center no-repeat; }
+    .ph-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+    .ph-chip { border: 1px solid rgba(0, 0, 0, .12); border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700; color: var(--ph-on); background: #fff; }
+    .ph-sub { color: #6b6b72; font-size: 12px; }
+    .ph-pill { display: inline-block; font-size: 11px; font-weight: 700; border-radius: 4px; padding: 1px 6px; background: #e7f4eb; color: #1a7a38; }
+    .ph-cardart { height: 132px; border-radius: 14px; padding: 14px 16px; color: #fff; display: flex; flex-direction: column; justify-content: space-between;
+      background: radial-gradient(120% 140% at 100% 0%, rgba(255, 255, 255, .22), transparent 55%), linear-gradient(135deg, var(--ph-on), #0b1712); box-shadow: 0 8px 20px rgba(0, 0, 0, .18); }
+    .ph-cardart b { font-size: 20px; letter-spacing: -.5px; }
+    .ph-cardart span { font-size: 12px; opacity: .85; display: flex; justify-content: space-between; }
+    .ph-input { display: flex; gap: 8px; align-items: center; padding: 8px 12px 12px; background: #fff; border-top: 1px solid rgba(0, 0, 0, .08); }
+    .ph-input span { flex: 1; border-radius: 999px; background: #f1f1f4; padding: 9px 14px; color: #8a8a92; font-size: 13px; }
+    .ph-input b { width: 36px; height: 36px; border-radius: 50%; flex: none; background: var(--ph-on) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z'/%3E%3Cpath d='m21.854 2.147-10.94 10.939'/%3E%3C/svg%3E") center no-repeat; }
   </style>
   <script>
     const live = location.hostname.endsWith(".vercel.app");
@@ -394,10 +431,13 @@
         <ol class="clock" id="clock"></ol>
         <div class="next-row"><button class="btn" id="restart">Start over</button></div>
       </div>
-      <div class="phone">
+      <div class="phone" style="--ph-sb: #fff; --ph-sf: #1d1d1f; --ph-on: var(--app-blue)">
+          <div class="ph-status" aria-hidden="true"><span>9:41</span><span>4G · 82%</span></div>
         <div class="appbar"><img src="logo.png" alt="Citi" width="40" height="26"><span>Control alerts</span></div>
-        <div class="screen" id="screen" aria-live="polite"></div>
-      </div>
+        <div class="ph-scroll"><div class="screen" id="screen" aria-live="polite"></div>
+          <div class="ph-more" aria-hidden="true"><div class="ph-card"><h4>Earlier alerts</h4><div class="ph-li"><span>INC-02 Feed control total, cards</span><span>14 Sep</span></div><div class="ph-li"><span>INC-03 Scoring job SLA, SWIFT</span><span>22 Sep</span></div><div class="ph-li"><span>INC-04 Feed control total, payments</span><span>3 Oct</span></div><div><span class="ph-pill">All closed with a documented cause</span></div></div></div></div>
+        <div class="ph-nav" aria-hidden="true"><span class="on">Alerts</span><span>Cases</span><span>Reports</span><span>Profile</span></div>
+        </div>
     </section>
 
     <section class="team" id="team" aria-labelledby="team-title" hidden>
