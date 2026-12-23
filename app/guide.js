@@ -17,7 +17,7 @@
 //
 // `el` is a CSS selector for what to tap; `done()` reads the page's own state and is checked after every tap or change.
 // The last step has `finish: true`. The header needs <button class="btn btn-accent" id="g-start">Guide me</button>.
-// It starts by itself on a first visit (after the intro card closes), never for automated browsers, and calls
+// It starts by itself on a first visit (closing the intro card if it is open), never for automated browsers, and calls
 // window.track() if the page has it. Colours come from the page's CSS variables (--accent, --panel, --text ...).
 (() => {
   const css = `
@@ -108,8 +108,8 @@
       addEventListener("resize", () => requestAnimationFrame(place));
       if (!navigator.webdriver && !localStorage.getItem("guideSeen")) {
         localStorage.setItem("guideSeen", "1");
-        const go = () => setTimeout(start, 200), intro = document.getElementById("intro");
-        setTimeout(() => (intro && intro.open ? intro.addEventListener("close", go, { once: true }) : go()), 600);
+        // The guide comes first on a first visit: close the intro card if the page opened it (it stays on its button).
+        setTimeout(() => { const intro = document.getElementById("intro"); if (intro && intro.open) intro.close(); start(); }, 600);
       }
     },
     start, stop,
